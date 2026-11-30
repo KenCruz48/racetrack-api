@@ -1,3 +1,4 @@
+
 const express =
   require('express');
 
@@ -30,10 +31,23 @@ const { securityHeaders, createAuthLimiter } = require('./middlewares/security')
 app.use(securityHeaders);
 
 const path = require('node:path');
-const frontend = path.join(__dirname, '..', 'frontend', 'dist');
+
+// RACE-57: utilizar un directorio aislado durante las pruebas.
+const frontend =
+  process.env.NODE_ENV === 'test' && process.env.FRONTEND_TEST_DIR
+    ? path.resolve(process.env.FRONTEND_TEST_DIR)
+    : path.join(__dirname, '..', 'frontend', 'dist');
+
 if (require('node:fs').existsSync(path.join(frontend, 'index.html'))) {
   app.use('/app', express.static(frontend));
-  app.get(['/app', '/app/ingresar', '/app/mi-cuenta', '/app/clasificacion/:id'], (req, res) => {
+
+  // RACE-57: permitir que React Router gestione
+  // las rutas publicas, privadas e inexistentes del frontend.
+  app.get(/^\/app(?:\/.*)?$/, (req, res, next) => {
+    if (path.extname(req.path) || !req.accepts('html')) {
+      return next();
+    }
+
     res.sendFile(path.join(frontend, 'index.html'));
   });
 }
