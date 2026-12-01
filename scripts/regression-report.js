@@ -1,3 +1,4 @@
+
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
@@ -32,9 +33,12 @@ function reviewEvidence(item) {
 function run() {
   const output = path.join(root, 'evidence', 'generated');
   fs.mkdirSync(output, { recursive: true });
-  const tested = spawnSync(process.execPath, ['--test', '--test-reporter=tap'], {
+
+  // RACE-57: ejecutar exclusivamente las pruebas del backend.
+  const tested = spawnSync(process.execPath, ['--test', '--test-reporter=tap', 'test/*.test.js'], {
     cwd: root, env: { ...process.env, NODE_ENV: 'test' }, encoding: 'utf8', maxBuffer: 10 * 1024 * 1024,
   });
+
   fs.writeFileSync(path.join(output, 'regression.tap'), tested.stdout || '');
   fs.writeFileSync(path.join(output, 'regression.stderr.txt'), tested.stderr || '');
   const count = name => Number((tested.stdout || '').match(new RegExp(`^# ${name} (\\d+)`, 'm'))?.[1] || 0);

@@ -6,7 +6,7 @@
   "scripts": {
     "start": "cross-env NODE_ENV=development node src/server.js",
     "dev": "cross-env NODE_ENV=development node --watch src/server.js",
-    "test": "cross-env NODE_ENV=test node --test",
+    "test": "cross-env NODE_ENV=test node --test test/*.test.js",
     "regression": "node scripts/regression-report.js",
     "demo:prepare": "node scripts/demo.js prepare",
     "demo:start": "node scripts/demo.js start",
@@ -37,7 +37,7 @@
     "dotenv": "^18.0.5",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.11.0"
+    "mongoose": "^9.11.4"
   },
   "private": true,
   "engines": {
