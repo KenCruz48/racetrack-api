@@ -117,6 +117,10 @@ El servidor normal sigue usando la URI privada de Atlas. Por decisión del usuar
 del 26/10/2026, **Atlas queda exclusivamente a cargo de Kevin**; el acceso de Alexis
 y Vanessa no forma parte de RACE-52. No se crean invitaciones ni se amplía la red.
 
+> **Actualización del 30/11/2026:** para publicar en Render se agregaron a la lista
+> de acceso de Atlas los rangos de salida del servicio. Ver
+> [Despliegue en Render](docs/despliegue-render.md).
+
 ## Roadmap y alcance histórico del Sprint 2 de Kevin (RACE-53)
 
 | Sprint | Objetivo | Responsables |
