@@ -5,7 +5,7 @@
 | Ticket | [RACE-65](https://kevidavidcruzlamprea.atlassian.net/browse/RACE-65) (épica RACE-60) |
 | Responsable | Alexis Erazo Paredes |
 | Fecha | 2026-12-02 |
-| Rama | `feature/RACE-65-avatar-cloudinary` (creada desde `feature/RACE-64-registro-perfil` @ `8c3f772`, porque el PR #57 aún no está integrado en `develop`) |
+| Rama | `feature/RACE-65-avatar-cloudinary`, creada desde `feature/RACE-64-registro-perfil` @ `8c3f772`. El PR #57 se integró en `develop` (`ceec2f6`) durante el desarrollo, así que el PR de RACE-65 apunta a `develop` y contiene solo los cambios de RACE-65. |
 | Dependencias | RACE-63 (configuración Cloudinary, Kevin) y RACE-64 (perfil, PR #57) |
 | Entornos | **Local**: verificado. **QA / producción (Render + Cloudinary real)**: pendiente, sin credenciales autorizadas en local. |
 
@@ -185,6 +185,6 @@ El lockfile del repositorio está versionado con CRLF; `git diff --check` marca 
   5. Subir otra imagen y comprobar que la anterior desaparece.
   6. Eliminar el recurso de prueba.
 - **Firma SHA-1:** si la cuenta de Cloudinary exige SHA-256, la carga devolverá 502 y habrá que ajustar `sign()`.
-- **Integración:** RACE-64 (PR #57) aún no está integrado; el PR de RACE-65 se abre como **borrador** con base `feature/RACE-64-registro-perfil`.
+- **Integración:** RACE-65 queda pendiente de la revisión de Kevin y de la integración en `develop`.
 - **Jira:** no hay integración disponible en esta sesión; el estado y el comentario de RACE-65 deben actualizarse manualmente.
 - **Roles:** el modelo sigue sin `role`. La carga funciona para cualquier usuario autenticado y activo; el menú por roles corresponde a RACE-66.
