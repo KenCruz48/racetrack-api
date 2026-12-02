@@ -5,6 +5,7 @@ const loadEnvironment = require('./config/environment');
 
 async function startServer() {
   loadEnvironment();
+  require('./middlewares/apiCors').allowedOrigins();
 
   const port = process.env.PORT ?? 3000;
 
