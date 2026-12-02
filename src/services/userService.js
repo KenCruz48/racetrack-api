@@ -1,5 +1,8 @@
 const bcrypt = require('bcryptjs');
 const User = require('../models/userModel');
+const { publicUser } = require('../utils/publicUser');
+const avatarImageService = require('./avatarImageService');
+const cloudinaryService = require('./cloudinaryService');
 
 async function registerUser(data = {}) {
   const { name, email, password } = data || {};
@@ -116,15 +119,73 @@ async function updateProfile(userId, data) {
     );
   }
 
-  // Retornar exclusivamente informacion permitida.
-  return {
-    id: String(user._id),
-    name: user.name,
-    email: user.email,
-  };
+  // Retornar exclusivamente informacion permitida (incluye el avatar, RACE-65).
+  return publicUser(user);
+}
+
+// RACE-65: eliminar un recurso sin interrumpir la respuesta. Si falla, se
+// registra solo el identificador del recurso (sin secretos ni datos personales).
+async function discardAvatar(publicId) {
+  try {
+    await cloudinaryService.destroyImage(publicId);
+  } catch (error) {
+    console.error('[RACE-65] Avatar pendiente de limpieza en Cloudinary', {
+      publicId,
+      status: error.status || 'error',
+    });
+  }
+}
+
+// RACE-65: sustituir el avatar del usuario autenticado.
+// 1) valida y recodifica, 2) sube con un public_id generado por el servidor,
+// 3) reemplaza la referencia en MongoDB de forma atomica y obtiene la anterior,
+// 4) elimina solo la imagen que esta solicitud reemplazo. Asi, ante solicitudes
+// simultaneas, nunca se borra la imagen vigente.
+async function updateAvatar(userId, upload) {
+  const image = await avatarImageService.normalizeAvatar(upload?.buffer);
+  const publicId = cloudinaryService.avatarPublicId(userId);
+
+  let stored;
+  try {
+    stored = await cloudinaryService.uploadImage({ buffer: image.buffer, publicId });
+  } catch (error) {
+    if (error.mayExist) await discardAvatar(publicId);
+    throw error;
+  }
+
+  let previous;
+  try {
+    previous = await User.findOneAndUpdate(
+      { _id: userId, active: true },
+      { $set: { avatar: { url: stored.url, publicId: stored.publicId } } },
+      { returnDocument: 'before', runValidators: true }
+    );
+  } catch (error) {
+    // Compensacion: MongoDB no guardo la referencia, la imagen nueva sobra.
+    await discardAvatar(stored.publicId);
+    throw error;
+  }
+
+  if (!previous) {
+    await discardAvatar(stored.publicId);
+    throw Object.assign(new Error('Usuario no disponible'), { status: 401 });
+  }
+
+  const replaced = previous.avatar?.publicId;
+  if (replaced && replaced !== stored.publicId && cloudinaryService.ownsAvatar(userId, replaced)) {
+    await discardAvatar(replaced);
+  }
+
+  return publicUser({
+    _id: previous._id,
+    name: previous.name,
+    email: previous.email,
+    avatar: stored,
+  });
 }
 
 module.exports = {
   registerUser,
   updateProfile,
+  updateAvatar,
 };

@@ -12,7 +12,7 @@ function errorHandler(error, req, res, next) {
       : 'El participante ya tiene una inscripcion activa en este evento';
   } else if (error.type === 'entity.parse.failed') {
     message = 'El cuerpo de la solicitud contiene JSON inválido.';
-  } else if (status === 413) {
+  } else if (status === 413 && !error.expose) {
     message = 'La solicitud supera el tamaño permitido.';
   } else if (status === 500) {
     message = 'Error interno del servidor';
