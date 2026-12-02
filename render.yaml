@@ -2,6 +2,8 @@ services:
   - type: web
     name: racetrack-api
     runtime: node
+    branch: prod
+    autoDeployTrigger: 'off'
     plan: free
     buildCommand: MONGOMS_DISABLE_POSTINSTALL=1 npm ci --omit=dev && npm --prefix frontend ci --include=dev && npm --prefix frontend run build
     startCommand: node src/server.js
@@ -19,3 +21,45 @@ services:
         sync: false
       - key: JWT_SECRET
         generateValue: true
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+  - type: web
+    name: racetrack-web
+    runtime: static
+    branch: prod
+    autoDeployTrigger: 'off'
+    rootDir: frontend
+    buildCommand: npm ci --include=dev && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.1
+      - key: SKIP_INSTALL_DEPS
+        value: 'true'
+      - key: VITE_BASE_PATH
+        value: /
+      - key: VITE_API_URL
+        value: https://racetrack-api-e832.onrender.com/api/v1
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://res.cloudinary.com; connect-src 'self' https://racetrack-api-e832.onrender.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"

@@ -1,0 +1,21 @@
+name: Release Policy
+on:
+  pull_request:
+    branches: [prod]
+  push:
+    branches: [prod]
+permissions:
+  contents: read
+jobs:
+  release-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Exigir promoción desde develop
+        if: github.event_name == 'pull_request'
+        env:
+          SOURCE_BRANCH: ${{ github.head_ref }}
+          SOURCE_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          TARGET_REPO: ${{ github.repository }}
+        run: |
+          test "$SOURCE_BRANCH" = develop
+          test "$SOURCE_REPO" = "$TARGET_REPO"

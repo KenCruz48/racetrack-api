@@ -12,3 +12,4 @@ coverage/
 *.log
 evidence/generated/
 evidence/team/
+evidence/private/
