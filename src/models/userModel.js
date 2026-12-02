@@ -32,6 +32,18 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+
+    // RACE-65: avatar alojado en Cloudinary. Opcional para usuarios anteriores.
+    avatar: {
+      type: new mongoose.Schema(
+        {
+          url: { type: String, required: true, trim: true, maxlength: 500 },
+          publicId: { type: String, required: true, trim: true, maxlength: 200 },
+        },
+        { _id: false }
+      ),
+      default: undefined,
+    },
   },
   {
     timestamps: true,

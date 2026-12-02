@@ -1,5 +1,19 @@
 # RaceTrack API
 
+## Sprint 4 — infraestructura y cierre
+
+- Frontend separado: <https://racetrack-web.onrender.com>.
+- API: <https://racetrack-api-e832.onrender.com>.
+- Flujo actual: PR de tareas hacia `develop`; liberación por PR `develop → prod`.
+  `main` fue renombrada a `prod` conservando su historial. Las menciones posteriores
+  a main en la documentación histórica describen el flujo de los primeros sprints.
+- [Manual técnico, ambientes y configuración](docs/sprint4/MANUAL_TECNICO.md).
+- [Release, smoke y rollback](docs/sprint4/RELEASE_Y_ROLLBACK.md).
+- [Notas del candidato v1.0.0](docs/sprint4/RELEASE_NOTES.md).
+
+El avance de infraestructura no sustituye los criterios funcionales y la evidencia
+final asignados a Alexis y Vanessa en RACE-64–RACE-77.
+
 El frontend React del Sprint 3 está disponible en `/app/` después de compilarlo.
 Consulta la [guía del frontend](frontend/README.md) para instalarlo, ejecutar las
 pruebas y preparar la publicación en Render.

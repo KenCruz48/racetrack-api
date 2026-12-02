@@ -4,10 +4,14 @@
   "description": "Backend para la gestion de eventos deportivos desarrollado con Node.js, Express y MongoDB Atlas.",
   "main": "src/app.js",
   "scripts": {
-    "start": "cross-env NODE_ENV=development node src/server.js",
+    "start": "node src/server.js",
     "dev": "cross-env NODE_ENV=development node --watch src/server.js",
     "test": "cross-env NODE_ENV=test node --test test/*.test.js",
     "regression": "node scripts/regression-report.js",
+    "smoke": "node scripts/smoke.js",
+    "verify:cloudinary": "node scripts/verify-cloudinary.js",
+    "db:snapshot": "node scripts/database-snapshot.js",
+    "release:rehearse": "node scripts/rehearse-release.js",
     "demo:prepare": "node scripts/demo.js prepare",
     "demo:start": "node scripts/demo.js start",
     "demo:verify": "node scripts/demo.js verify",
@@ -34,10 +38,12 @@
   "homepage": "https://github.com/KenCruz48/racetrack-api#readme",
   "dependencies": {
     "bcryptjs": "^3.0.3",
+    "busboy": "^1.6.0",
     "dotenv": "^18.0.5",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.11.4"
+    "mongoose": "^9.11.4",
+    "sharp": "^0.35.6"
   },
   "private": true,
   "engines": {
