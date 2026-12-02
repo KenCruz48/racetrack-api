@@ -56,6 +56,75 @@ async function registerUser(data = {}) {
   };
 }
 
+// RACE-64: actualizar unicamente campos autorizados del propio perfil.
+async function updateProfile(userId, data) {
+  // Validar que se reciba un objeto.
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw Object.assign(
+      new Error('Datos de perfil invalidos'),
+      { status: 400 }
+    );
+  }
+
+  // Unicamente permitimos modificar el nombre.
+  const allowedFields = ['name'];
+  const receivedFields = Object.keys(data);
+
+  if (
+    receivedFields.length === 0 ||
+    receivedFields.some((field) => !allowedFields.includes(field))
+  ) {
+    throw Object.assign(
+      new Error('El perfil contiene campos no permitidos'),
+      { status: 400 }
+    );
+  }
+
+  // Validar el nombre recibido.
+  if (
+    typeof data.name !== 'string' ||
+    data.name.trim().length < 2 ||
+    data.name.trim().length > 100
+  ) {
+    throw Object.assign(
+      new Error('El nombre debe tener entre 2 y 100 caracteres'),
+      { status: 400 }
+    );
+  }
+
+  // Actualizar exclusivamente al usuario autenticado.
+  const user = await User.findOneAndUpdate(
+    {
+      _id: userId,
+      active: true,
+    },
+    {
+      $set: {
+        name: data.name.trim(),
+      },
+    },
+    {
+      returnDocument: 'after',
+      runValidators: true,
+    }
+  );
+
+  if (!user) {
+    throw Object.assign(
+      new Error('Usuario no disponible'),
+      { status: 401 }
+    );
+  }
+
+  // Retornar exclusivamente informacion permitida.
+  return {
+    id: String(user._id),
+    name: user.name,
+    email: user.email,
+  };
+}
+
 module.exports = {
   registerUser,
+  updateProfile,
 };
