@@ -5,8 +5,9 @@
 1. Integrar los cambios de tickets en develop con PR y evidencia de revisión.
 2. Esperar CI de backend, frontend, aceptación y ensayo de recuperación.
 3. Abrir PR **develop → prod**, revisar el diff y registrar el commit candidato.
-4. Integrar con CI aprobado. Los dos servicios Render apuntan a prod con
-   `After CI Checks Pass`; comprobar los dos despliegues, no solo GitHub.
+4. Integrar con CI aprobado. GitHub Actions despliega automáticamente el SHA
+   aprobado de prod mediante Deploy production y una clave Deploys: Run.
+   El autodeploy nativo de Render permanece Off para evitar ejecuciones duplicadas.
 5. Registrar commit y deploy ID. Ejecutar smoke y después los casos autenticados/UAT.
 
 Los comandos de ambos servicios están en `render.yaml`. La API existente mantiene
@@ -46,8 +47,9 @@ Eso no garantiza que todo flujo de negocio esté correcto: ejecutar también UAT
    despliegue anterior. Comprobar Cloudinary, Atlas, JWT y orígenes sin divulgarlos.
 4. Ejecutar smoke. Registrar detección, reversión, hora de recuperación y resultado.
 5. Corregir mediante PR a develop y promover nuevamente a prod con pruebas.
-6. Rehabilitar autodeploy tras resolver la causa: el rollback desde Dashboard lo
-   deshabilita automáticamente; la operación API no lo deshabilita.
+6. Controlar la automatización antes de volver a promover: el rollback desde
+   Dashboard deshabilita el autodeploy nativo, pero no el workflow de GitHub. Evitar
+   merges a prod durante el incidente. Un nuevo merge probado vuelve a publicar.
 
 El rollback de código no revierte datos de Atlas ni elimina imágenes de Cloudinary.
 Si hubiera una modificación destructiva de datos, detener escrituras y evaluar el

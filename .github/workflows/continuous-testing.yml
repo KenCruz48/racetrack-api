@@ -6,6 +6,11 @@ on:
   push:
     branches: [develop, prod, 'feature/RACE-*', 'docs/RACE-*', 'codex/RACE-*']
   workflow_dispatch:
+    inputs:
+      deploy_production:
+        description: Desplegar el commit probado de prod
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -53,6 +58,41 @@ jobs:
         with:
           name: release-rehearsal
           path: evidence/generated/sprint4/release-rehearsal.json
+          if-no-files-found: error
+
+  deploy-production:
+    name: Deploy production
+    if: github.ref == 'refs/heads/prod' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy_production))
+    needs: [test, acceptance]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      checks: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Publicar SHA probado en los dos servicios gratuitos
+        run: node scripts/deploy-render.js
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RENDER_DEPLOY_KEY: ${{ secrets.RENDER_DEPLOY_KEY }}
+      - name: Smoke del frontend separado y de la API
+        run: node scripts/smoke.js
+        env:
+          SMOKE_API_URL: https://racetrack-api-e832.onrender.com
+          SMOKE_FRONTEND_URL: https://racetrack-web.onrender.com
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-deployment
+          path: |
+            evidence/generated/sprint4/deploy-production.json
+            evidence/generated/sprint4/smoke.json
           if-no-files-found: error
 
   acceptance:
