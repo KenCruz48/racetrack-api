@@ -421,3 +421,98 @@ describe('RACE-59 - Interceptor de respuestas HTTP', () => {
       .toBe('jwt-sesion-nueva')
   })
 })
+
+// RACE-64: actualizacion del perfil mediante Context API.
+
+describe('RACE-64 - updateProfile en Context API', () => {
+  beforeEach(() => {
+    sessionStorage.clear()
+  })
+
+  afterEach(() => {
+    cleanup()
+    vi.restoreAllMocks()
+    sessionStorage.clear()
+  })
+
+  async function authenticated() {
+    vi.spyOn(api, 'post').mockResolvedValue({
+      data: { data: { token: 'jwt-de-prueba', user: mockUser } },
+    })
+
+    const view = renderHook(() => useAuth(), { wrapper: AuthProvider })
+
+    await act(async () => {
+      await view.result.current.login({})
+    })
+
+    return view
+  }
+
+  // PRUEBA 13: Actualizar el usuario global.
+  it('envia solo el nombre y actualiza el usuario global', async () => {
+    const { result } = await authenticated()
+
+    const patch = vi.spyOn(api, 'patch').mockResolvedValue({
+      data: { data: { user: { ...mockUser, name: 'Nombre Editado' } } },
+    })
+
+    await act(async () => {
+      await result.current.updateProfile({
+        name: 'Nombre Editado',
+        role: 'organizador',
+        passwordHash: 'no-autorizado',
+      })
+    })
+
+    expect(patch).toHaveBeenCalledWith('/users/me', { name: 'Nombre Editado' })
+    expect(result.current.user.name).toBe('Nombre Editado')
+    expect(result.current.user.id).toBe(mockUser.id)
+  })
+
+  // PRUEBA 14: Propagar errores sin alterar la sesion.
+  it('propaga errores de validacion sin modificar la sesion', async () => {
+    const { result } = await authenticated()
+
+    vi.spyOn(api, 'patch').mockRejectedValue({
+      response: { status: 400 },
+    })
+
+    await act(async () => {
+      await expect(
+        result.current.updateProfile({ name: 'A' })
+      ).rejects.toEqual({ response: { status: 400 } })
+    })
+
+    expect(result.current.user).toEqual(mockUser)
+    expect(sessionStorage.getItem(sessionKey)).toBe('jwt-de-prueba')
+  })
+
+  // PRUEBA 15: Ignorar respuestas despues del logout.
+  it('ignora una actualizacion tardia despues del logout', async () => {
+    const { result } = await authenticated()
+    const pending = deferred()
+
+    vi.spyOn(api, 'patch').mockReturnValue(pending.promise)
+
+    let update
+
+    act(() => {
+      update = result.current.updateProfile({ name: 'Nombre Tardio' })
+    })
+
+    act(() => {
+      result.current.logout()
+    })
+
+    await act(async () => {
+      pending.resolve({
+        data: { data: { user: { ...mockUser, name: 'Nombre Tardio' } } },
+      })
+
+      expect(await update).toBeNull()
+    })
+
+    expect(result.current.user).toBeNull()
+  })
+})
