@@ -39,6 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       FRONTEND_E2E_URL: ${{ vars.RENDER_QA_FRONTEND_URL }}
+      E2E_ALLOW_HOST: ${{ vars.RENDER_QA_ALLOW_HOST }}
       SMOKE_FRONTEND_URL: ${{ vars.RENDER_QA_FRONTEND_URL }}
       SMOKE_API_URL: ${{ vars.RENDER_QA_BACKEND_URL || 'https://racetrack-api-e832.onrender.com' }}
       E2E_EVENT: ${{ vars.RENDER_QA_EVENT }}

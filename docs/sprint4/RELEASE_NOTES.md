@@ -9,6 +9,8 @@ todo el producto ni acredita una firma UAT.
 
 - Flujo develop → prod mediante PR, política de origen y CI para ambas ramas.
 - Configuración de frontend Static Site separado de la API Web Service en Render.
+- Despliegue automático del SHA aprobado desde GitHub con credencial Deploys: Run,
+  espera de ambos servicios live y smoke posterior.
 - Base de Vite configurable y CORS limitado al origen autorizado del frontend.
 - Configuración privada y comprobación autenticada de Cloudinary.
 - Script de smoke remoto y ensayo aislado de promoción y rollback.
