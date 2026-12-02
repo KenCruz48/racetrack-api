@@ -1,0 +1,15 @@
+{
+  "ticket": "RACE-64",
+  "status": "passed",
+  "generatedAt": "2026-12-02T22:15:27.506Z",
+  "url": "http://localhost:3000/app",
+  "browser": "Chrome headless (Selenium)",
+  "steps": [
+    "Sin sesion, /mi-perfil redirige a /ingresar",
+    "Registro invalido: \"Las contraseñas no coinciden.\"",
+    "Registro correcto redirige al login con confirmacion",
+    "Perfil invalido: \"El nombre debe tener entre 2 y 100 caracteres.\"",
+    "Tras recargar, la sesion se conserva y el nombre editado persiste",
+    "Con JWT rechazado (401) se cierra la sesion y se redirige a /ingresar"
+  ]
+}

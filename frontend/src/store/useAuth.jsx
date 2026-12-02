@@ -131,6 +131,51 @@ export function AuthProvider({ children }) {
     setError(false)
   }
 
+  // RACE-64: actualizar el perfil del usuario autenticado.
+  // Solo se envian los campos editables; el backend rechaza el resto.
+  async function updateProfile({ name }) {
+    const operation = operationRef.current
+    const token = sessionStorage.getItem(sessionKey)
+
+    const { data } = await api.patch('/users/me', { name })
+
+    // Ignorar respuestas de una sesion cerrada o reemplazada.
+    if (
+      operation !== operationRef.current ||
+      sessionStorage.getItem(sessionKey) !== token
+    ) {
+      return null
+    }
+
+    const updated = data.data.user
+    setUser((current) => (current ? { ...current, ...updated } : current))
+    return updated
+  }
+
+  // RACE-65: cargar el avatar mediante el backend (multipart/form-data).
+  // Axios genera el boundary a partir de FormData; el JWT lo agrega el interceptor.
+  async function updateAvatar(file) {
+    const operation = operationRef.current
+    const token = sessionStorage.getItem(sessionKey)
+
+    const form = new FormData()
+    form.append('avatar', file)
+
+    const { data } = await api.patch('/users/me/avatar', form)
+
+    // Ignorar respuestas de una sesion cerrada o reemplazada.
+    if (
+      operation !== operationRef.current ||
+      sessionStorage.getItem(sessionKey) !== token
+    ) {
+      return null
+    }
+
+    const updated = data.data.user
+    setUser((current) => (current ? { ...current, ...updated } : current))
+    return updated
+  }
+
   // Cerrar sesion y limpiar todos los estados.
   function logout() {
     operationRef.current += 1
@@ -183,6 +228,8 @@ export function AuthProvider({ children }) {
         retry,
         login,
         logout,
+        updateProfile,
+        updateAvatar,
       }}
     >
       {children}

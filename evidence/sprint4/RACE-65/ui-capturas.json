@@ -1,0 +1,23 @@
+{
+  "ticket": "RACE-65",
+  "status": "passed",
+  "generatedAt": "2026-12-02T23:16:05.590Z",
+  "entorno": "local",
+  "proveedor": "Cloudinary SIMULADO (scripts/demo-avatar-local.js); no se contacto Cloudinary real",
+  "baseDeDatos": "MongoDB en memoria racetrack_demo_avatar_local",
+  "url": "http://localhost:3100/app",
+  "navegador": "Chrome headless (Selenium)",
+  "steps": [
+    "Perfil sin fotografia muestra iniciales \"AD\" y el selector de imagen",
+    "SVG rechazado en el navegador: \"Formato no permitido. Usa una imagen JPEG, PNG o WebP.\"",
+    "SVG disfrazado de image/png enviado directo a la API: HTTP 415",
+    "Carga sin JWT: HTTP 401",
+    "Archivo JPEG valido muestra vista previa recortada en canvas",
+    "Carga exitosa con proveedor SIMULADO: /cloudinary-simulado/racetrack/avatars/<id>/<id>.webp",
+    "El avatar del menu se actualiza de inmediato (Context API)",
+    "Tras recargar, la sesion se restaura y el avatar persiste",
+    "Tras cerrar sesion e iniciar de nuevo, el avatar se conserva",
+    "Sustitucion: el proveedor simulado conserva solo la imagen vigente",
+    "Vista movil (390 px) del perfil con avatar"
+  ]
+}

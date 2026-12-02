@@ -1,0 +1,13 @@
+{
+  "ticket": "RACE-64",
+  "status": "passed",
+  "generatedAt": "2026-12-02T22:21:17.996Z",
+  "url": "http://localhost:3000",
+  "checks": [
+    "Registro 201, duplicado 409, datos invalidos 400, rol ignorado",
+    "Login con JWT real 200",
+    "Sin JWT o JWT invalido: 401 en GET y PATCH /users/me",
+    "Asignacion masiva (role, passwordHash, email, active) y nombre invalido: 400",
+    "PATCH 200 sin campos sensibles; el cambio persiste en una nueva sesion"
+  ]
+}

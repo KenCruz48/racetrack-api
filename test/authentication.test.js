@@ -51,7 +51,8 @@ test('valida un token correcto y rechaza usuario desactivado', async t => {
   let active = true;
   t.mock.method(User, 'findById', async () => ({ _id: id, active, name: 'Runner', email: 'runner@example.com' }));
   const token = jwt.sign({}, secret, { subject: id, issuer: 'racetrack-api', audience: 'racetrack-client', expiresIn: '1h' });
-  assert.deepEqual(await auth.authenticate(token), { id, name: 'Runner', email: 'runner@example.com' });
+  // RACE-65: el usuario publico incluye avatar (null si no tiene fotografia).
+  assert.deepEqual(await auth.authenticate(token), { id, name: 'Runner', email: 'runner@example.com', avatar: null });
   active = false;
   await assert.rejects(auth.authenticate(token), { status: 401 });
 });
