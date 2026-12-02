@@ -172,8 +172,9 @@ test('RACE-64 no devuelve passwordHash ni campos privados', async (t) => {
 
   assert.deepEqual(
     Object.keys(result).sort(),
-    ['email', 'id', 'name']
+    ['avatar', 'email', 'id', 'name']
   );
+  assert.equal(result.avatar, null);
 });
 
 // TEST 9: Integracion HTTP del endpoint protegido.

@@ -2,6 +2,8 @@ const express = require('express');
 const userController = require('../controllers/userController');
 const authController = require('../controllers/authController');
 const authMiddleware = require('../middlewares/authMiddleware');
+const avatarUpload = require('../middlewares/avatarUpload');
+const { createAuthLimiter } = require('../middlewares/security');
 
 const router = express.Router();
 
@@ -26,6 +28,16 @@ router.patch(
   '/me',
   authMiddleware,
   userController.updateProfile
+);
+
+// RACE-65: cargar o reemplazar el avatar propio (multipart, campo "avatar").
+// El limite por IP protege la cuota del proveedor de imagenes.
+router.patch(
+  '/me/avatar',
+  authMiddleware,
+  createAuthLimiter({ limit: 20, methods: ['PATCH'] }),
+  avatarUpload,
+  userController.updateAvatar
 );
 
 module.exports = router;

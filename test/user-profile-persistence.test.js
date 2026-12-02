@@ -84,13 +84,13 @@ test('RACE-64 persistencia real del perfil con JWT y MongoDB local aislado', asy
   // 3. Consulta del perfil autenticado.
   const me = await call('GET', '/me', undefined, token);
   assert.equal(me.status, 200);
-  assert.deepEqual(Object.keys(me.body.data.user).sort(), ['email', 'id', 'name']);
+  assert.deepEqual(Object.keys(me.body.data.user).sort(), ['avatar', 'email', 'id', 'name']);
 
   // 4. Actualizacion autorizada y persistencia real.
   const update = await call('PATCH', '/me', { name: '  Corredor Editado  ' }, token);
   assert.equal(update.status, 200);
   assert.deepEqual(update.body.data.user, {
-    id: String(runner._id), name: 'Corredor Editado', email: 'corredor.race64@racetrack.demo.invalid',
+    id: String(runner._id), name: 'Corredor Editado', email: 'corredor.race64@racetrack.demo.invalid', avatar: null,
   });
   runner = await stored('corredor.race64@racetrack.demo.invalid');
   assert.equal(runner.name, 'Corredor Editado');
@@ -104,6 +104,7 @@ test('RACE-64 persistencia real del perfil con JWT y MongoDB local aislado', asy
     { _id: new mongoose.Types.ObjectId().toString() },
     JSON.parse('{"name":"Intruso","__proto__":{"admin":true}}'),
     { name: { $ne: null } },
+    { avatar: { url: 'https://res.cloudinary.com/x/image/upload/y.webp', publicId: 'ajeno' } },
     {},
   ]) {
     const response = await call('PATCH', '/me', body, token);

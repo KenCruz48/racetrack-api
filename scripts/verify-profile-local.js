@@ -55,7 +55,7 @@ async function main() {
 
   const updated = await call('PATCH', '/me', { name: 'Perfil Demo Editado' }, token);
   assert.equal(updated.status, 200);
-  assert.deepEqual(Object.keys(updated.body.data.user).sort(), ['email', 'id', 'name']);
+  assert.deepEqual(Object.keys(updated.body.data.user).sort(), ['avatar', 'email', 'id', 'name']);
 
   // Persistencia: nueva sesion independiente lee el valor guardado en MongoDB.
   const relogin = await call('POST', '/login', { email, password });

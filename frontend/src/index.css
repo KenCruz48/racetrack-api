@@ -33,3 +33,15 @@ form > button { justify-self: start; }
 [role=alert] { color: #8a2c1b; }
 table { border-collapse: collapse; width: 100%; }
 td, th { text-align: left; padding: .7rem .35rem; border-bottom: 1px solid #d8e0d7; }
+/* RACE-65: avatar y carga de fotografia */
+.avatar { display: inline-grid; place-items: center; flex: none; border-radius: 50%; object-fit: cover; background: #dce8df; color: #164934; font-weight: 750; }
+.avatar-small { width: 2.25rem; height: 2.25rem; font-size: .85rem; }
+.avatar-large { width: 8rem; height: 8rem; font-size: 2.4rem; border: 3px solid #d8e0d7; }
+.profile-link { display: inline-flex; align-items: center; gap: .45rem; }
+.section-title { font-size: 1.2rem; margin-top: 1.4rem; }
+.avatar-panel { border-bottom: 1px solid #d8e0d7; padding-bottom: 1.2rem; }
+.avatar-row { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 1rem; }
+.avatar-row figure { display: grid; justify-items: center; gap: .35rem; margin: 0; }
+.avatar-row figure[hidden] { display: none; }
+.avatar-row figcaption, .hint { color: #4b5d52; font-size: .9rem; }
+input[type=file] { padding: .45rem; }
