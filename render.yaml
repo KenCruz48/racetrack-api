@@ -3,7 +3,7 @@ services:
     name: racetrack-api
     runtime: node
     branch: prod
-    autoDeployTrigger: checksPass
+    autoDeployTrigger: 'off'
     plan: free
     buildCommand: MONGOMS_DISABLE_POSTINSTALL=1 npm ci --omit=dev && npm --prefix frontend ci --include=dev && npm --prefix frontend run build
     startCommand: node src/server.js
@@ -33,7 +33,7 @@ services:
     name: racetrack-web
     runtime: static
     branch: prod
-    autoDeployTrigger: checksPass
+    autoDeployTrigger: 'off'
     rootDir: frontend
     buildCommand: npm ci --include=dev && npm run build
     staticPublishPath: dist

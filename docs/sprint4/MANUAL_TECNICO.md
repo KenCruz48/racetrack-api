@@ -39,7 +39,9 @@ componentes actuales usan Vitest/RTL; la ampliación Jest/RTL exigida está en R
 - `Release Policy` rechaza PR a prod cuyo origen no sea develop del mismo repositorio.
 - `Continuous Testing`: Node 22/24, pruebas existentes, Jest, aceptación y ensayo
   aislado de promoción/rollback. `Frontend Validation`: lint, componentes y builds
-  para `/app/` y `/`. Render está configurado con `After CI Checks Pass`.
+  para `/app/` y `/`. GitHub Actions publica automáticamente el SHA probado en
+  ambos servicios mediante una clave limitada a **Deploys: Run**. El despliegue
+  nativo de Render se deja Off para evitar builds duplicados del repositorio público.
 
 Kevin conserva el rol de Scrum Master. Una revisión técnica asistida se identifica
 como tal; no equivale a una aprobación personal ni a una revisión formal previa
@@ -153,8 +155,12 @@ La configuración no acredita por sí sola la funcionalidad final de foto de per
 
 Seguir [el procedimiento de release y rollback](RELEASE_Y_ROLLBACK.md). La política
 descrita en `render.yaml` fue validada con la CLI oficial de Render 2.40.0.
-El despliegue automático exige la integración GitHub conectada, branch prod y CI
-aprobado. Comprobar el commit real de cada servicio y ejecutar smoke tras publicar.
+El job Deploy production depende de backend y aceptación, verifica además frontend
+y Release Policy para el mismo SHA y comprueba que prod aún apunta a ese commit.
+Publica el SHA exacto, espera ambos servicios live y ejecuta smoke. La clave vive
+solo en el secreto GitHub RENDER_DEPLOY_KEY, con permiso Deploys: Run para el
+workspace del proyecto. No puede cambiar planes, recursos ni variables de entorno.
+El token local de la CLI no se copia a GitHub. Comprobar el commit de cada servicio.
 Las credenciales, snapshots y cuentas de QA se excluyen de Git y de las diapositivas.
 
 Fuentes técnicas: [Blueprint Render](https://render.com/docs/blueprint-spec),
