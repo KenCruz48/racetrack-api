@@ -51,7 +51,18 @@ async function cancelEvent(req, res) {
   });
 }
 
+// RACE-66: listar los eventos del organizador autenticado.
+async function listOwnedEvents(req, res) {
+  const result = await eventService.listOwnedEvents(req.user.id, req.query);
+
+  res.status(200).json({
+    status: 'success',
+    data: result,
+  });
+}
+
 module.exports = {
+  listOwnedEvents,
   getExampleEvent,
   createEvent,
   updateEvent,

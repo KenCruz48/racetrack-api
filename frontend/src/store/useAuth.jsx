@@ -19,6 +19,9 @@ export function AuthProvider({ children }) {
   )
 
   const [error, setError] = useState(false)
+
+  // RACE-66: distinguir una sesion expirada (401) de un cierre voluntario.
+  const [expired, setExpired] = useState(false)
   const [attempt, setAttempt] = useState(0)
 
   // RACE-59: controlar las validaciones pendientes.
@@ -69,6 +72,7 @@ export function AuthProvider({ children }) {
         if (failure.response?.status === 401) {
           sessionStorage.removeItem(sessionKey)
           setError(false)
+          setExpired(true)
         } else {
           setError(true)
         }
@@ -129,6 +133,7 @@ export function AuthProvider({ children }) {
     setUser(data.data.user)
     setChecking(false)
     setError(false)
+    setExpired(false)
   }
 
   // RACE-64: actualizar el perfil del usuario autenticado.
@@ -177,7 +182,8 @@ export function AuthProvider({ children }) {
   }
 
   // Cerrar sesion y limpiar todos los estados.
-  function logout() {
+  // RACE-66: { expired: true } cuando el backend rechaza el token vigente.
+  function logout(options) {
     operationRef.current += 1
 
     validationRef.current?.abort()
@@ -188,6 +194,7 @@ export function AuthProvider({ children }) {
     setUser(null)
     setChecking(false)
     setError(false)
+    setExpired(options?.expired === true)
   }
 
   // Cerrar la sesion cuando el backend rechace
@@ -207,7 +214,8 @@ export function AuthProvider({ children }) {
           currentToken &&
           sent === `Bearer ${currentToken}`
         ) {
-          logout()
+          // 401: sesion expirada o revocada. Un 403 conserva la sesion.
+          logout({ expired: true })
         }
 
         return Promise.reject(failure)
@@ -225,6 +233,7 @@ export function AuthProvider({ children }) {
         user,
         checking,
         error,
+        expired,
         retry,
         login,
         logout,

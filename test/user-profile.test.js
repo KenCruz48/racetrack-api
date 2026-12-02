@@ -172,7 +172,7 @@ test('RACE-64 no devuelve passwordHash ni campos privados', async (t) => {
 
   assert.deepEqual(
     Object.keys(result).sort(),
-    ['avatar', 'email', 'id', 'name']
+    ['avatar', 'email', 'id', 'name', 'role']
   );
   assert.equal(result.avatar, null);
 });

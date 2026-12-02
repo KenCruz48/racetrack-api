@@ -1,0 +1,303 @@
+{
+  "ticket": "RACE-66",
+  "status": "passed",
+  "generatedAt": "2026-12-02T23:52:39.645Z",
+  "entorno": "local",
+  "frontend": "http://localhost:4173 (build estático servido con vite preview, origen separado como el Static Site de Render)",
+  "api": "http://localhost:3200/api/v1 (scripts/demo-roles-local.js)",
+  "baseDeDatos": "MongoDB en memoria racetrack_demo_roles_local (replica set efímero)",
+  "proveedorImagenes": "Cloudinary SIMULADO; no se contactó Cloudinary real",
+  "cuentas": {
+    "corredor": "corredora@racetrack.demo.invalid",
+    "organizador": "organizador@racetrack.demo.invalid",
+    "contrasenas": "aleatorias, no registradas en la evidencia"
+  },
+  "navegador": "Chrome headless (Selenium)",
+  "verificacionDatosSensibles": "Antes de cada captura se comprobó que ni las contraseñas ni el JWT aparecen en el DOM",
+  "steps": [
+    "Visitante: menú [\"Carreras\",\"Iniciar sesión\",\"Registrarse\"]",
+    "Corredor: tras el login va a /mi-cuenta; menú [\"Carreras\",\"Mis inscripciones\",\"CDMi perfil\",\"Cerrar sesión\"]; insignia \"ROL:\nCORREDOR\"",
+    "Corredor: sube su avatar (Cloudinary SIMULADO) y el menú lo muestra de inmediato",
+    "Corredor: acceso directo a /organizacion muestra \"Tu cuenta no tiene permisos para abrir esta sección.\" y conserva la sesión (rol corredor)",
+    "Corredor contra la API directamente (sin interfaz): {\"GET /events/mine\":403,\"POST /events\":403,\"POST /categories\":403}",
+    "Corredor: cerrar sesión elimina el JWT y vuelve al menú de visitante",
+    "Organizador: tras el login va a /organizacion; menú [\"Carreras\",\"Panel de organización\",\"ODMi perfil\",\"Cerrar sesión\"]; insignia \"ROL:\nORGANIZADOR\"",
+    "Organizador: el panel lista sus carreras reales desde GET /events/mine: [\"Circuito Nocturno 5K\",\"Media Maratón Demo 21K\"]; alcance: \"La creación, edición y cancelación de carreras, la gestión de categorías y el registro de resultados desde este panel se habilitarán en la siguiente entrega (RACE-67).\"",
+    "Organizador: acceso directo a /mi-cuenta (vista exclusiva del corredor) muestra acceso no autorizado",
+    "Organizador contra la API: POST /registrations -> 403",
+    "Organizador: sube su avatar y el menú lo muestra de inmediato",
+    "Recarga en /mi-perfil: la sesión válida se restaura con rol y avatar vigentes",
+    "Sesión inválida durante la navegación: el 401 de GET /events/mine cierra la sesión, borra el JWT y muestra \"Tu sesión expiró o ya no es válida. Inicia sesión nuevamente.\"",
+    "Recarga con JWT inválido: GET /users/me responde 401, se cierra la sesión y aparece el mismo mensaje",
+    "Navegación directa a /organizacion sin sesión: el Static Site sirve la SPA y redirige a /ingresar",
+    "Tras iniciar sesión vuelve a la ruta solicitada (/organizacion)",
+    "corredor: menú móvil (390 px) se abre con el botón Menú (aria-expanded) y se cierra con Escape",
+    "organizador: menú móvil (390 px) se abre con el botón Menú (aria-expanded) y se cierra con Escape",
+    "Sin desborde horizontal a 390, 768 y 1280 px en inicio, mi perfil y la vista principal de cada rol"
+  ],
+  "capturas": [
+    {
+      "archivo": "RACE-66/01-visitante-menu.png",
+      "descripcion": "Menú público del visitante (sin sesión)",
+      "ruta": "/"
+    },
+    {
+      "archivo": "RACE-66/02-corredor-login.png",
+      "descripcion": "Inicio de sesión del corredor (contraseña aún no escrita)",
+      "ruta": "/ingresar"
+    },
+    {
+      "archivo": "RACE-66/03-corredor-menu.png",
+      "descripcion": "Menú del corredor: Mis inscripciones, Mi perfil con avatar, rol y Cerrar sesión",
+      "ruta": "/mi-cuenta"
+    },
+    {
+      "archivo": "RACE-66/04-corredor-perfil-avatar.png",
+      "descripcion": "Mi perfil del corredor con avatar en el perfil y en el menú",
+      "ruta": "/mi-perfil"
+    },
+    {
+      "archivo": "RACE-66/05-corredor-acceso-denegado.png",
+      "descripcion": "El corredor abre /organizacion: acceso no autorizado (la API también responde 403)",
+      "ruta": "/organizacion"
+    },
+    {
+      "archivo": "RACE-66/06-organizador-login.png",
+      "descripcion": "Inicio de sesión del organizador (contraseña aún no escrita)",
+      "ruta": "/ingresar"
+    },
+    {
+      "archivo": "RACE-66/07-organizador-menu.png",
+      "descripcion": "Menú del organizador: Panel de organización, Mi perfil, rol y Cerrar sesión",
+      "ruta": "/organizacion"
+    },
+    {
+      "archivo": "RACE-66/08-organizador-vista-autorizada.png",
+      "descripcion": "Vista protegida del organizador con sus carreras (sin CRUD: RACE-67)",
+      "ruta": "/organizacion"
+    },
+    {
+      "archivo": "RACE-66/15-organizador-acceso-denegado.png",
+      "descripcion": "El organizador abre /mi-cuenta: acceso no autorizado (la API también responde 403)",
+      "ruta": "/mi-cuenta"
+    },
+    {
+      "archivo": "RACE-66/09-organizador-perfil-avatar.png",
+      "descripcion": "Mi perfil del organizador con avatar en el perfil y en el menú",
+      "ruta": "/mi-perfil"
+    },
+    {
+      "archivo": "RACE-66/10-sesion-restaurada.png",
+      "descripcion": "Tras recargar, la sesión válida se conserva con rol y avatar",
+      "ruta": "/mi-perfil"
+    },
+    {
+      "archivo": "RACE-66/11-sesion-expirada.png",
+      "descripcion": "Sesión expirada: cierre automático por 401 y mensaje claro",
+      "ruta": "/ingresar"
+    },
+    {
+      "archivo": "RACE-66/14-navegacion-directa.png",
+      "descripcion": "Acceso directo a una ruta protegida del Static Site sin sesión: redirección a Iniciar sesión",
+      "ruta": "/ingresar"
+    },
+    {
+      "archivo": "RACE-66/12-corredor-menu-movil.png",
+      "descripcion": "Menú móvil del corredor desplegado (390 px)",
+      "ruta": "/mi-cuenta"
+    },
+    {
+      "archivo": "RACE-66/16-corredor-tableta.png",
+      "descripcion": "Vista del corredor a 768 px",
+      "ruta": "/mi-cuenta"
+    },
+    {
+      "archivo": "RACE-66/13-organizador-menu-movil.png",
+      "descripcion": "Menú móvil del organizador desplegado (390 px)",
+      "ruta": "/organizacion"
+    },
+    {
+      "archivo": "RACE-66/17-organizador-tableta.png",
+      "descripcion": "Vista del organizador a 768 px",
+      "ruta": "/organizacion"
+    }
+  ],
+  "diseno": [
+    {
+      "vista": "visitante / escritorio",
+      "ancho": 1262,
+      "clientWidth": 1262,
+      "desbordados": [],
+      "scrollWidth": 1262,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "corredor mi-cuenta / escritorio",
+      "ancho": 1262,
+      "clientWidth": 1262,
+      "desbordados": [],
+      "scrollWidth": 1262,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "corredor mi-perfil / escritorio",
+      "ancho": 1262,
+      "clientWidth": 1247,
+      "desbordados": [],
+      "scrollWidth": 1247,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "organizador organizacion / escritorio",
+      "ancho": 1262,
+      "clientWidth": 1262,
+      "desbordados": [],
+      "scrollWidth": 1262,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "corredor /mi-cuenta / movil 390px",
+      "ancho": 504,
+      "clientWidth": 504,
+      "desbordados": [],
+      "scrollWidth": 504,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "corredor /mi-perfil / movil 390px",
+      "ancho": 504,
+      "clientWidth": 489,
+      "desbordados": [],
+      "scrollWidth": 489,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "corredor / / movil 390px",
+      "ancho": 504,
+      "clientWidth": 489,
+      "desbordados": [],
+      "scrollWidth": 489,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "corredor /mi-cuenta / tableta 768px",
+      "ancho": 750,
+      "clientWidth": 750,
+      "desbordados": [],
+      "scrollWidth": 750,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "corredor /mi-perfil / tableta 768px",
+      "ancho": 750,
+      "clientWidth": 735,
+      "desbordados": [],
+      "scrollWidth": 735,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "corredor / / tableta 768px",
+      "ancho": 750,
+      "clientWidth": 750,
+      "desbordados": [],
+      "scrollWidth": 750,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "corredor /mi-cuenta / escritorio 1280px",
+      "ancho": 1262,
+      "clientWidth": 1262,
+      "desbordados": [],
+      "scrollWidth": 1262,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "corredor /mi-perfil / escritorio 1280px",
+      "ancho": 1262,
+      "clientWidth": 1247,
+      "desbordados": [],
+      "scrollWidth": 1247,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "corredor / / escritorio 1280px",
+      "ancho": 1262,
+      "clientWidth": 1262,
+      "desbordados": [],
+      "scrollWidth": 1262,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "organizador /organizacion / movil 390px",
+      "ancho": 504,
+      "clientWidth": 504,
+      "desbordados": [],
+      "scrollWidth": 504,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "organizador /mi-perfil / movil 390px",
+      "ancho": 504,
+      "clientWidth": 489,
+      "desbordados": [],
+      "scrollWidth": 489,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "organizador / / movil 390px",
+      "ancho": 504,
+      "clientWidth": 489,
+      "desbordados": [],
+      "scrollWidth": 489,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "organizador /organizacion / tableta 768px",
+      "ancho": 750,
+      "clientWidth": 750,
+      "desbordados": [],
+      "scrollWidth": 750,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "organizador /mi-perfil / tableta 768px",
+      "ancho": 750,
+      "clientWidth": 735,
+      "desbordados": [],
+      "scrollWidth": 735,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "organizador / / tableta 768px",
+      "ancho": 750,
+      "clientWidth": 750,
+      "desbordados": [],
+      "scrollWidth": 750,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "organizador /organizacion / escritorio 1280px",
+      "ancho": 1262,
+      "clientWidth": 1262,
+      "desbordados": [],
+      "scrollWidth": 1262,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "organizador /mi-perfil / escritorio 1280px",
+      "ancho": 1262,
+      "clientWidth": 1247,
+      "desbordados": [],
+      "scrollWidth": 1247,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "organizador / / escritorio 1280px",
+      "ancho": 1262,
+      "clientWidth": 1262,
+      "desbordados": [],
+      "scrollWidth": 1262,
+      "sinDesbordeHorizontal": true
+    }
+  ]
+}

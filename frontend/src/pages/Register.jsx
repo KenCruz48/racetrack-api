@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { api, errorMessage } from '../api/axiosClient'
+import { homeFor } from '../routes/access'
 import { useAuth } from '../store/useAuth'
 
 export default function Register() {
@@ -67,7 +68,7 @@ export default function Register() {
   }
 
   if (user) {
-    return <Navigate replace to="/mi-cuenta" />
+    return <Navigate replace to={homeFor(user)} />
   }
 
   return (

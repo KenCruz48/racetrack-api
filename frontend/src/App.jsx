@@ -1,12 +1,14 @@
 import { Link, Route, Routes } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import ProtectedRoute from './components/ProtectedRoute'
+import { PROTECTED_ROUTES } from './routes/access'
 import Events from './pages/Events'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import Dashboard from './pages/Dashboard'
 import Ranking from './pages/Ranking'
 import Profile from './pages/Profile'
+import OrganizerPanel from './pages/OrganizerPanel'
 
 export default function App() {
   return (
@@ -26,15 +28,25 @@ export default function App() {
             element={<Ranking />}
           />
 
-          <Route element={<ProtectedRoute />}>
+          {/* RACE-66: rutas protegidas por sesion y por rol. */}
+          <Route element={<ProtectedRoute roles={PROTECTED_ROUTES['/mi-cuenta']} />}>
             <Route
               path="mi-cuenta"
               element={<Dashboard />}
             />
+          </Route>
 
+          <Route element={<ProtectedRoute />}>
             <Route
               path="mi-perfil"
               element={<Profile />}
+            />
+          </Route>
+
+          <Route element={<ProtectedRoute roles={PROTECTED_ROUTES['/organizacion']} />}>
+            <Route
+              path="organizacion"
+              element={<OrganizerPanel />}
             />
           </Route>
 

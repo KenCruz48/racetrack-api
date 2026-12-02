@@ -49,6 +49,7 @@ test(
         id: ownerId,
         name: 'Alexis Erazo',
         email: 'alexis@example.com',
+        role: 'organizador', // RACE-66: la operacion exige el rol organizador vigente.
       })
     );
 
@@ -128,6 +129,7 @@ test(
         id: ownerId,
         name: 'Alexis Erazo',
         email: 'alexis@example.com',
+        role: 'organizador', // RACE-66: la operacion exige el rol organizador vigente.
       })
     );
 
@@ -222,6 +224,7 @@ test(
         id: ownerId,
         name: 'Alexis',
         email: 'alexis@example.com',
+        role: 'organizador', // RACE-66: la operacion exige el rol organizador vigente.
       })
     );
 
@@ -271,6 +274,7 @@ test(
         id: ownerId,
         name: 'Alexis',
         email: 'alexis@example.com',
+        role: 'organizador', // RACE-66: la operacion exige el rol organizador vigente.
       })
     );
 
@@ -317,6 +321,7 @@ test(
         id: ownerId,
         name: 'Alexis',
         email: 'alexis@example.com',
+        role: 'organizador', // RACE-66: la operacion exige el rol organizador vigente.
       })
     );
 
@@ -366,6 +371,7 @@ test(
         id: ownerId,
         name: 'Alexis',
         email: 'alexis@example.com',
+        role: 'organizador', // RACE-66: la operacion exige el rol organizador vigente.
       })
     );
 
@@ -410,6 +416,7 @@ test(
         id: ownerId,
         name: 'Alexis',
         email: 'alexis@example.com',
+        role: 'organizador', // RACE-66: la operacion exige el rol organizador vigente.
       })
     );
 

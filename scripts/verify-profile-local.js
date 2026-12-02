@@ -33,10 +33,11 @@ async function main() {
 
   const created = await call('POST', '/register', { name: 'Perfil Demo', email, password, role: 'organizador' });
   assert.equal(created.status, 201);
-  assert.equal(created.body.data.role, undefined);
+  // RACE-66: el rol enviado por el cliente se ignora; toda cuenta nueva es corredor.
+  assert.equal(created.body.data.role, 'corredor');
   assert.equal((await call('POST', '/register', { name: 'Perfil Demo', email, password })).status, 409);
   assert.equal((await call('POST', '/register', { name: 'X', email: `x.${email}`, password })).status, 400);
-  checks.push('Registro 201, duplicado 409, datos invalidos 400, rol ignorado');
+  checks.push('Registro 201 como corredor, duplicado 409, datos invalidos 400, rol enviado ignorado');
 
   const login = await call('POST', '/login', { email, password });
   assert.equal(login.status, 200);
@@ -55,7 +56,7 @@ async function main() {
 
   const updated = await call('PATCH', '/me', { name: 'Perfil Demo Editado' }, token);
   assert.equal(updated.status, 200);
-  assert.deepEqual(Object.keys(updated.body.data.user).sort(), ['avatar', 'email', 'id', 'name']);
+  assert.deepEqual(Object.keys(updated.body.data.user).sort(), ['avatar', 'email', 'id', 'name', 'role']);
 
   // Persistencia: nueva sesion independiente lee el valor guardado en MongoDB.
   const relogin = await call('POST', '/login', { email, password });
