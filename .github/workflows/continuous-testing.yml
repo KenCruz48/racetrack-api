@@ -2,9 +2,9 @@ name: Continuous Testing
 
 on:
   pull_request:
-    branches: [develop, main]
+    branches: [develop, prod]
   push:
-    branches: [develop, main, 'feature/RACE-*', 'docs/RACE-*']
+    branches: [develop, prod, 'feature/RACE-*', 'docs/RACE-*', 'codex/RACE-*']
   workflow_dispatch:
 
 permissions:
@@ -45,6 +45,15 @@ jobs:
         run: npm run test:jest
         env:
           NODE_ENV: test
+      - name: Ensayar promoción y rollback aislados
+        if: matrix.node == '24'
+        run: npm run release:rehearse
+      - uses: actions/upload-artifact@v4
+        if: matrix.node == '24' && always()
+        with:
+          name: release-rehearsal
+          path: evidence/generated/sprint4/release-rehearsal.json
+          if-no-files-found: error
 
   acceptance:
     name: Integration, Newman, Selenium and JMeter

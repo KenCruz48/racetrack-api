@@ -29,6 +29,7 @@ const app =
 app.disable('x-powered-by');
 const { securityHeaders, createAuthLimiter } = require('./middlewares/security');
 app.use(securityHeaders);
+app.use('/api', require('./middlewares/apiCors').apiCors);
 
 const path = require('node:path');
 
