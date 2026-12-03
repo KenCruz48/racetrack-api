@@ -50,6 +50,8 @@ async function prepare(sourceFile) {
       users.push(await User.findOneAndUpdate({ email: account.email }, { $set: {
         name: account.role === 'organizador' ? 'Kevin Organizador Demo' : `Participante Demo ${users.length}`,
         active: true, passwordHash: await bcrypt.hash(account.password, 12),
+        // RACE-66: rol explicito de las cuentas ficticias (solo BD racetrack_demo_*).
+        role: account.role === 'organizador' ? 'organizador' : 'corredor',
       } }, { upsert: true, returnDocument: 'after', runValidators: true }));
     }
     const category = await Category.findOneAndUpdate({ name: 'Abierta Demo' }, { $set: { description: 'Categoría abierta para demostrar inscripción, cupos y resultados', status: 'active' } }, { upsert: true, returnDocument: 'after', runValidators: true });
