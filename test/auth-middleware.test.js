@@ -91,6 +91,7 @@ test('acepta un token válido y pasa el usuario al controlador', async t => {
       id: userId,
       name: 'Runner',
       email: 'runner@example.com',
+      role: 'organizador', // RACE-66: la operacion exige el rol organizador vigente.
     };
   });
 

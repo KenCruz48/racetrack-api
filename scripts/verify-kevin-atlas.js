@@ -33,7 +33,8 @@ async function verify() {
     await Promise.all([Event.init(), User.init(), Registration.init()]);
     const password = crypto.randomBytes(20).toString('hex');
     const passwordHash = await bcrypt.hash(password, 4);
-    await User.insertMany(userIds.map((id, i) => ({ _id: id, name: `QA Runner ${i}`, email: `${runId}-${i}@example.invalid`, passwordHash })));
+    // RACE-66: el propietario del evento (indice 0) es organizador; el otro usuario es corredor.
+    await User.insertMany(userIds.map((id, i) => ({ _id: id, name: `QA Runner ${i}`, email: `${runId}-${i}@example.invalid`, passwordHash, role: i === 0 ? 'organizador' : 'corredor' })));
     const data = { name: 'QA Race', date: new Date(Date.now() + 86400000), location: 'QA', distance: 5, capacity: 1, owner: userIds[0] };
     await Event.insertMany(eventIds.map(id => ({ ...data, _id: id })));
     server = require('../src/app').listen(0);

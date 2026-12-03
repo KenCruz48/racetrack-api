@@ -63,7 +63,7 @@ test('RACE-64 persistencia real del perfil con JWT y MongoDB local aislado', asy
   assert.equal(register.body.data.passwordHash, undefined);
 
   let runner = await stored('corredor.race64@racetrack.demo.invalid');
-  assert.equal(runner.role, undefined);
+  assert.equal(runner.role, 'corredor'); // RACE-66: el rol enviado por el cliente se ignora.
   assert.equal(runner.active, true);
   assert.notEqual(runner.passwordHash, 'hash-inyectado');
   assert.match(runner.passwordHash, /^\$2[aby]\$12\$/);
@@ -84,13 +84,13 @@ test('RACE-64 persistencia real del perfil con JWT y MongoDB local aislado', asy
   // 3. Consulta del perfil autenticado.
   const me = await call('GET', '/me', undefined, token);
   assert.equal(me.status, 200);
-  assert.deepEqual(Object.keys(me.body.data.user).sort(), ['avatar', 'email', 'id', 'name']);
+  assert.deepEqual(Object.keys(me.body.data.user).sort(), ['avatar', 'email', 'id', 'name', 'role']);
 
   // 4. Actualizacion autorizada y persistencia real.
   const update = await call('PATCH', '/me', { name: '  Corredor Editado  ' }, token);
   assert.equal(update.status, 200);
   assert.deepEqual(update.body.data.user, {
-    id: String(runner._id), name: 'Corredor Editado', email: 'corredor.race64@racetrack.demo.invalid', avatar: null,
+    id: String(runner._id), name: 'Corredor Editado', email: 'corredor.race64@racetrack.demo.invalid', role: 'corredor', avatar: null,
   });
   runner = await stored('corredor.race64@racetrack.demo.invalid');
   assert.equal(runner.name, 'Corredor Editado');
@@ -123,7 +123,7 @@ test('RACE-64 persistencia real del perfil con JWT y MongoDB local aislado', asy
   assert.equal(runner.email, 'corredor.race64@racetrack.demo.invalid');
   assert.equal(runner.active, true);
   assert.equal(runner.passwordHash, originalHash);
-  assert.equal(runner.role, undefined);
+  assert.equal(runner.role, 'corredor'); // RACE-66: el rol enviado por el cliente se ignora.
   assert.equal(runner.admin, undefined);
 
   // 6. Un usuario no puede modificar perfiles ajenos.

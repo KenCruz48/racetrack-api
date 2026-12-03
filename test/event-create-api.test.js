@@ -14,6 +14,7 @@ test('POST /api/v1/events crea evento autenticado y responde 201', async (t) => 
     id: ownerId,
     name: 'Alexis Erazo',
     email: 'alexis@example.com',
+    role: 'organizador', // RACE-66: la operacion exige el rol organizador vigente.
   }));
 
   t.mock.method(Event, 'create', async (data) => ({
