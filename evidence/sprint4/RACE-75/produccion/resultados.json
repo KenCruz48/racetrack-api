@@ -1,0 +1,348 @@
+{
+  "ticket": "RACE-75",
+  "mode": "produccion",
+  "startedAt": "2026-12-02T23:27:44.026Z",
+  "finishedAt": "2026-12-02T23:28:10.709Z",
+  "browser": "chrome 158.0.8127.89 (sin ventana, 1280x860)",
+  "executedBy": "Ejecución automatizada con asistencia de Claude Code, a solicitud de Vanessa Ruiz",
+  "note": "Sin cuentas. No se crearon ni modificaron datos.",
+  "unexpectedRequests": [],
+  "results": [
+    {
+      "id": "DISP-registro",
+      "name": "Disponibilidad de /registro",
+      "target": "app",
+      "base": "https://racetrack-api-e832.onrender.com/app",
+      "startedAt": "2026-12-02T23:27:50.057Z",
+      "outcome": "coincide",
+      "observed": [
+        "/registro muestra \"Página no encontrada\"."
+      ],
+      "evidence": [
+        "DISP-registro/DISP-registro_app_1-pantalla.png"
+      ],
+      "apiRequests": [],
+      "url": "https://racetrack-api-e832.onrender.com/app/registro",
+      "finishedAt": "2026-12-02T23:27:51.962Z"
+    },
+    {
+      "id": "DISP-perfil",
+      "name": "Disponibilidad de /mi-perfil",
+      "target": "app",
+      "base": "https://racetrack-api-e832.onrender.com/app",
+      "startedAt": "2026-12-02T23:27:51.965Z",
+      "outcome": "coincide",
+      "observed": [
+        "/mi-perfil muestra \"Página no encontrada\"."
+      ],
+      "evidence": [
+        "DISP-perfil/DISP-perfil_app_1-pantalla.png"
+      ],
+      "apiRequests": [],
+      "url": "https://racetrack-api-e832.onrender.com/app/mi-perfil",
+      "finishedAt": "2026-12-02T23:27:52.503Z"
+    },
+    {
+      "id": "COR-06",
+      "name": "Campos vacíos",
+      "target": "app",
+      "base": "https://racetrack-api-e832.onrender.com/app",
+      "startedAt": "2026-12-02T23:27:52.507Z",
+      "outcome": "coincide",
+      "observed": [
+        "Con los dos campos vacíos, el navegador avisa en el correo: \"Completa este campo\".",
+        "Solo con el correo, avisa en la contraseña: \"Completa este campo\".",
+        "El formulario no se envió."
+      ],
+      "evidence": [
+        "COR-06/COR-06_app_1-contrasena-vacia.png"
+      ],
+      "apiRequests": [],
+      "url": "https://racetrack-api-e832.onrender.com/app/ingresar",
+      "finishedAt": "2026-12-02T23:27:53.400Z"
+    },
+    {
+      "id": "COR-08",
+      "name": "Consulta del catálogo de carreras",
+      "target": "app",
+      "base": "https://racetrack-api-e832.onrender.com/app",
+      "startedAt": "2026-12-02T23:27:53.404Z",
+      "outcome": "coincide",
+      "observed": [
+        "La tarjeta muestra: 5 km · 30 de diciembre de 2026 | Circuito universitario 5K · Inscripciones | Pista de atletismo · Escenario académico | 100 cupos disponibles | Ver clasificación | Inscribirme."
+      ],
+      "evidence": [
+        "COR-08/COR-08_app_1-catalogo.png"
+      ],
+      "apiRequests": [
+        "GET /api/v1/events"
+      ],
+      "url": "https://racetrack-api-e832.onrender.com/app/",
+      "finishedAt": "2026-12-02T23:27:54.344Z"
+    },
+    {
+      "id": "COR-13",
+      "name": "Consulta de la clasificación",
+      "target": "app",
+      "base": "https://racetrack-api-e832.onrender.com/app",
+      "startedAt": "2026-12-02T23:27:54.349Z",
+      "outcome": "coincide",
+      "observed": [
+        "Filas observadas: 1 | Participante Demo 1 | 1.200,000; 1 | Participante Demo 2 | 1.200,000; 3 | Participante Demo 3 | 1.320,000."
+      ],
+      "evidence": [
+        "COR-13/COR-13_app_1-clasificacion.png"
+      ],
+      "apiRequests": [
+        "GET /api/v1/events",
+        "GET /api/v1/events/6b0e18c5df74a96243fc5431/ranking"
+      ],
+      "url": "https://racetrack-api-e832.onrender.com/app/clasificacion/6b0e18c5df74a96243fc5431",
+      "finishedAt": "2026-12-02T23:27:55.725Z"
+    },
+    {
+      "id": "COR-14",
+      "name": "Carrera sin resultados",
+      "target": "app",
+      "base": "https://racetrack-api-e832.onrender.com/app",
+      "startedAt": "2026-12-02T23:27:55.728Z",
+      "outcome": "coincide",
+      "observed": [
+        "Se mostró \"Todavía no hay resultados.\" y ninguna tabla."
+      ],
+      "evidence": [
+        "COR-14/COR-14_app_1-sin-resultados.png"
+      ],
+      "apiRequests": [
+        "GET /api/v1/events",
+        "GET /api/v1/events/6b0e18c4df74a96243fc5430/ranking"
+      ],
+      "url": "https://racetrack-api-e832.onrender.com/app/clasificacion/6b0e18c4df74a96243fc5430",
+      "finishedAt": "2026-12-02T23:27:57.210Z"
+    },
+    {
+      "id": "COR-21",
+      "name": "Correo no registrado",
+      "target": "app",
+      "base": "https://racetrack-api-e832.onrender.com/app",
+      "startedAt": "2026-12-02T23:27:57.213Z",
+      "outcome": "coincide",
+      "observed": [
+        "Se mostró \"Credenciales invalidas\", no se abrió ninguna cuenta y el botón quedó disponible para reintentar."
+      ],
+      "evidence": [
+        "COR-21/COR-21_app_1-credenciales.png"
+      ],
+      "apiRequests": [
+        "POST /api/v1/users/login"
+      ],
+      "url": "https://racetrack-api-e832.onrender.com/app/ingresar",
+      "finishedAt": "2026-12-02T23:27:58.422Z"
+    },
+    {
+      "id": "ACC-01",
+      "name": "Ruta privada sin sesión",
+      "target": "app",
+      "base": "https://racetrack-api-e832.onrender.com/app",
+      "startedAt": "2026-12-02T23:27:58.424Z",
+      "outcome": "coincide",
+      "observed": [
+        "Se abrió \"Iniciar sesión\". Menú: Carreras, Iniciar sesión."
+      ],
+      "evidence": [
+        "ACC-01/ACC-01_app_1-redireccion.png"
+      ],
+      "apiRequests": [],
+      "url": "https://racetrack-api-e832.onrender.com/app/ingresar",
+      "finishedAt": "2026-12-02T23:27:59.318Z"
+    },
+    {
+      "id": "ACC-12",
+      "name": "Sesión con un token no válido",
+      "target": "app",
+      "base": "https://racetrack-api-e832.onrender.com/app",
+      "startedAt": "2026-12-02T23:27:59.326Z",
+      "outcome": "coincide",
+      "observed": [
+        "Se abrió \"Iniciar sesión\" y el token no válido se eliminó del navegador."
+      ],
+      "evidence": [
+        "ACC-12/ACC-12_app_1-token-rechazado.png"
+      ],
+      "apiRequests": [
+        "GET /api/v1/events",
+        "GET /api/v1/users/me"
+      ],
+      "url": "https://racetrack-api-e832.onrender.com/app/ingresar",
+      "finishedAt": "2026-12-02T23:28:00.546Z"
+    },
+    {
+      "id": "DISP-registro",
+      "name": "Disponibilidad de /registro",
+      "target": "web",
+      "base": "https://racetrack-web.onrender.com",
+      "startedAt": "2026-12-02T23:28:01.719Z",
+      "outcome": "coincide",
+      "observed": [
+        "/registro muestra \"Página no encontrada\"."
+      ],
+      "evidence": [
+        "DISP-registro/DISP-registro_web_1-pantalla.png"
+      ],
+      "apiRequests": [],
+      "url": "https://racetrack-web.onrender.com/registro",
+      "finishedAt": "2026-12-02T23:28:03.806Z"
+    },
+    {
+      "id": "DISP-perfil",
+      "name": "Disponibilidad de /mi-perfil",
+      "target": "web",
+      "base": "https://racetrack-web.onrender.com",
+      "startedAt": "2026-12-02T23:28:03.809Z",
+      "outcome": "coincide",
+      "observed": [
+        "/mi-perfil muestra \"Página no encontrada\"."
+      ],
+      "evidence": [
+        "DISP-perfil/DISP-perfil_web_1-pantalla.png"
+      ],
+      "apiRequests": [],
+      "url": "https://racetrack-web.onrender.com/mi-perfil",
+      "finishedAt": "2026-12-02T23:28:04.305Z"
+    },
+    {
+      "id": "COR-06",
+      "name": "Campos vacíos",
+      "target": "web",
+      "base": "https://racetrack-web.onrender.com",
+      "startedAt": "2026-12-02T23:28:04.308Z",
+      "outcome": "coincide",
+      "observed": [
+        "Con los dos campos vacíos, el navegador avisa en el correo: \"Completa este campo\".",
+        "Solo con el correo, avisa en la contraseña: \"Completa este campo\".",
+        "El formulario no se envió."
+      ],
+      "evidence": [
+        "COR-06/COR-06_web_1-contrasena-vacia.png"
+      ],
+      "apiRequests": [],
+      "url": "https://racetrack-web.onrender.com/ingresar",
+      "finishedAt": "2026-12-02T23:28:05.239Z"
+    },
+    {
+      "id": "COR-08",
+      "name": "Consulta del catálogo de carreras",
+      "target": "web",
+      "base": "https://racetrack-web.onrender.com",
+      "startedAt": "2026-12-02T23:28:05.243Z",
+      "outcome": "coincide",
+      "observed": [
+        "La tarjeta muestra: 5 km · 30 de diciembre de 2026 | Circuito universitario 5K · Inscripciones | Pista de atletismo · Escenario académico | 100 cupos disponibles | Ver clasificación | Inscribirme."
+      ],
+      "evidence": [
+        "COR-08/COR-08_web_1-catalogo.png"
+      ],
+      "apiRequests": [
+        "GET /api/v1/events"
+      ],
+      "url": "https://racetrack-web.onrender.com/",
+      "finishedAt": "2026-12-02T23:28:06.075Z"
+    },
+    {
+      "id": "COR-13",
+      "name": "Consulta de la clasificación",
+      "target": "web",
+      "base": "https://racetrack-web.onrender.com",
+      "startedAt": "2026-12-02T23:28:06.078Z",
+      "outcome": "coincide",
+      "observed": [
+        "Filas observadas: 1 | Participante Demo 1 | 1.200,000; 1 | Participante Demo 2 | 1.200,000; 3 | Participante Demo 3 | 1.320,000."
+      ],
+      "evidence": [
+        "COR-13/COR-13_web_1-clasificacion.png"
+      ],
+      "apiRequests": [
+        "GET /api/v1/events",
+        "GET /api/v1/events/6b0e18c5df74a96243fc5431/ranking"
+      ],
+      "url": "https://racetrack-web.onrender.com/clasificacion/6b0e18c5df74a96243fc5431",
+      "finishedAt": "2026-12-02T23:28:07.106Z"
+    },
+    {
+      "id": "COR-14",
+      "name": "Carrera sin resultados",
+      "target": "web",
+      "base": "https://racetrack-web.onrender.com",
+      "startedAt": "2026-12-02T23:28:07.109Z",
+      "outcome": "coincide",
+      "observed": [
+        "Se mostró \"Todavía no hay resultados.\" y ninguna tabla."
+      ],
+      "evidence": [
+        "COR-14/COR-14_web_1-sin-resultados.png"
+      ],
+      "apiRequests": [
+        "GET /api/v1/events",
+        "GET /api/v1/events/6b0e18c4df74a96243fc5430/ranking"
+      ],
+      "url": "https://racetrack-web.onrender.com/clasificacion/6b0e18c4df74a96243fc5430",
+      "finishedAt": "2026-12-02T23:28:08.307Z"
+    },
+    {
+      "id": "COR-21",
+      "name": "Correo no registrado",
+      "target": "web",
+      "base": "https://racetrack-web.onrender.com",
+      "startedAt": "2026-12-02T23:28:08.310Z",
+      "outcome": "coincide",
+      "observed": [
+        "Se mostró \"Credenciales invalidas\", no se abrió ninguna cuenta y el botón quedó disponible para reintentar."
+      ],
+      "evidence": [
+        "COR-21/COR-21_web_1-credenciales.png"
+      ],
+      "apiRequests": [
+        "POST /api/v1/users/login"
+      ],
+      "url": "https://racetrack-web.onrender.com/ingresar",
+      "finishedAt": "2026-12-02T23:28:09.293Z"
+    },
+    {
+      "id": "ACC-01",
+      "name": "Ruta privada sin sesión",
+      "target": "web",
+      "base": "https://racetrack-web.onrender.com",
+      "startedAt": "2026-12-02T23:28:09.295Z",
+      "outcome": "coincide",
+      "observed": [
+        "Se abrió \"Iniciar sesión\". Menú: Carreras, Iniciar sesión."
+      ],
+      "evidence": [
+        "ACC-01/ACC-01_web_1-redireccion.png"
+      ],
+      "apiRequests": [],
+      "url": "https://racetrack-web.onrender.com/ingresar",
+      "finishedAt": "2026-12-02T23:28:09.787Z"
+    },
+    {
+      "id": "ACC-12",
+      "name": "Sesión con un token no válido",
+      "target": "web",
+      "base": "https://racetrack-web.onrender.com",
+      "startedAt": "2026-12-02T23:28:09.790Z",
+      "outcome": "coincide",
+      "observed": [
+        "Se abrió \"Iniciar sesión\" y el token no válido se eliminó del navegador."
+      ],
+      "evidence": [
+        "ACC-12/ACC-12_web_1-token-rechazado.png"
+      ],
+      "apiRequests": [
+        "GET /api/v1/events",
+        "GET /api/v1/users/me"
+      ],
+      "url": "https://racetrack-web.onrender.com/ingresar",
+      "finishedAt": "2026-12-02T23:28:10.594Z"
+    }
+  ]
+}
