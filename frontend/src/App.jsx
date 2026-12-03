@@ -1,6 +1,7 @@
 import { Link, Route, Routes } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import ProtectedRoute from './components/ProtectedRoute'
+import RouteFocus, { CONTENT_ID, SkipLink } from './components/RouteFocus'
 import { PROTECTED_ROUTES } from './routes/access'
 import Events from './pages/Events'
 import Login from './pages/Login'
@@ -13,9 +14,11 @@ import AdminDashboard from './pages/AdminDashboard'
 export default function App() {
   return (
     <>
+      <SkipLink />
+      <RouteFocus />
       <Navbar />
 
-      <main className="shell content">
+      <main id={CONTENT_ID} className="shell content" tabIndex={-1}>
         <Routes>
           <Route index element={<Events />} />
 

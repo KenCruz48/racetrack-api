@@ -279,6 +279,18 @@ export function AuthProvider({ children }) {
     }
   }, [refreshUser])
 
+  // RACE-71: el botón Atrás puede restaurar una página completa desde la
+  // memoria del navegador, con el usuario de una sesión que ya se cerró.
+  useEffect(() => {
+    function onPageShow(event) {
+      if (!event.persisted) return
+      if (sessionStorage.getItem(sessionKey)) refreshUser()
+      else logout()
+    }
+    window.addEventListener('pageshow', onPageShow)
+    return () => window.removeEventListener('pageshow', onPageShow)
+  }, [refreshUser])
+
   return (
     <AuthContext.Provider
       value={{

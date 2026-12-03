@@ -57,7 +57,7 @@ export default function ResultForm({ event, row, currentTime, onSaved, onClose }
             reemplaza al anterior en la clasificación; el registro anterior se conserva.
           </p>
         )}
-        <fieldset className="time-fields">
+        <fieldset className="time-fields" aria-describedby={error ? 'result-form-error' : undefined}>
           <legend>Tiempo oficial</legend>
           <div className="field">
             <label htmlFor="result-hours">Horas</label>

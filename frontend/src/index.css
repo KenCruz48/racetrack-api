@@ -121,3 +121,9 @@ button.danger-text { color: #8a2c1b; border-color: #c98f81; }
 .role-organizador { color: #10335a; background: #e6eef8; border-color: #b4c7e0; }
 .role-corredor { color: #164934; background: #e6efe8; border-color: #b9cfbf; }
 #admin-users td { vertical-align: middle; }
+/* RACE-71: salto al contenido y foco al cambiar de página */
+.skip-link { position: absolute; left: 1rem; top: -4rem; z-index: 60; background: #fff; padding: .6rem .95rem; border-radius: .35rem; }
+.skip-link:focus { top: .6rem; }
+/* El contenido recibe el foco por código y no es un control: no necesita contorno. */
+#contenido:focus { outline: none; }
+form > .hint { margin: -.5rem 0 0; }
