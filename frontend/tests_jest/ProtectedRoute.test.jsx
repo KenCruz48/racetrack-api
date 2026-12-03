@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { api, sessionKey } from '../src/api/axiosClient'
 import ProtectedRoute from '../src/components/ProtectedRoute'
@@ -16,7 +16,10 @@ function PublicPage() {
 function visit(url = '/mi-cuenta') {
   render(<MemoryRouter initialEntries={[url]}><AuthProvider><Routes>
     <Route path="/ingresar" element={<PublicPage />} />
-    <Route element={<ProtectedRoute />}><Route path="/mi-cuenta" element={<h1>Área privada</h1>} /></Route>
+    <Route element={<ProtectedRoute />}>
+      <Route path="/mi-cuenta" element={<h1>Área privada</h1>} />
+      <Route path="/mi-perfil" element={<h1>Perfil privado</h1>} />
+    </Route>
   </Routes></AuthProvider></MemoryRouter>)
 }
 
@@ -32,6 +35,18 @@ describe('RACE-73 - ProtectedRoute: sesión', () => {
     expect(privatePage()).not.toBeInTheDocument()
     expect(screen.getByTestId('from')).toHaveTextContent('/mi-cuenta?evento=evento-1')
     expect(get).not.toHaveBeenCalled()
+  })
+
+  test('protege también el perfil y lo abre con una sesión válida', async () => {
+    visit('/mi-perfil')
+    expect(publicPage()).toBeInTheDocument()
+    expect(screen.getByTestId('from')).toHaveTextContent('/mi-perfil')
+    cleanup()
+
+    sessionStorage.setItem(sessionKey, 'jwt-de-prueba')
+    jest.spyOn(api, 'get').mockResolvedValue(validSession)
+    visit('/mi-perfil')
+    expect(await screen.findByRole('heading', { name: 'Perfil privado' })).toBeInTheDocument()
   })
 
   test('valida la sesión guardada antes de mostrar la ruta privada', async () => {

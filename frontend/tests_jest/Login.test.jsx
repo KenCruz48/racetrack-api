@@ -16,6 +16,8 @@ function renderLogin(state) {
   render(<MemoryRouter initialEntries={[{ pathname: '/ingresar', state }]}><AuthProvider><Routes>
     <Route path="/ingresar" element={<Login />} />
     <Route path="/mi-cuenta" element={<PrivatePage />} />
+    <Route path="/mi-perfil" element={<PrivatePage />} />
+    <Route path="/registro" element={<h1>Crear cuenta</h1>} />
   </Routes></AuthProvider></MemoryRouter>)
 }
 
@@ -111,6 +113,31 @@ describe('RACE-73 - Login', () => {
     submit()
 
     expect(await screen.findByTestId('location')).toHaveTextContent('/mi-cuenta?evento=evento-1')
+  })
+
+  test('vuelve al perfil si era la ruta solicitada', async () => {
+    jest.spyOn(api, 'post').mockResolvedValue(session)
+    renderLogin({ from: '/mi-perfil' })
+
+    submit()
+
+    expect(await screen.findByTestId('location')).toHaveTextContent(/^\/mi-perfil$/)
+  })
+
+  test('confirma la cuenta creada solo al llegar desde el registro', () => {
+    renderLogin({ registered: true })
+
+    expect(screen.getByRole('status')).toHaveTextContent('Cuenta creada correctamente. Ya puedes iniciar sesión.')
+    expect(screen.getByRole('button', { name: 'Ingresar' })).toBeEnabled()
+  })
+
+  test('sin registro previo no muestra la confirmación y enlaza a crear cuenta', () => {
+    renderLogin()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('link', { name: 'Registrarse' }))
+
+    expect(screen.getByRole('heading', { name: 'Crear cuenta' })).toBeInTheDocument()
   })
 
   test('con una sesión guardada, valida y redirige sin mostrar el formulario', async () => {
