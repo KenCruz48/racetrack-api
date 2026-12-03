@@ -65,6 +65,7 @@ export default function Login() {
             type="email"
             autoComplete="username"
             maxLength={254}
+            aria-describedby={error ? 'login-error' : undefined}
             required
           />
         </label>
@@ -76,6 +77,7 @@ export default function Login() {
             name="password"
             type="password"
             autoComplete="current-password"
+            aria-describedby={error ? 'login-error' : undefined}
             required
           />
         </label>
@@ -84,7 +86,7 @@ export default function Login() {
           {pending ? 'Ingresando…' : 'Ingresar'}
         </button>
 
-        {error && <p role="alert">{error}</p>}
+        {error && <p id="login-error" role="alert">{error}</p>}
       </form>
 
       <p>

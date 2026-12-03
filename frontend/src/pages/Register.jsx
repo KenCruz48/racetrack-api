@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { api, errorMessage } from '../api/axiosClient'
 import { homeFor } from '../routes/access'
@@ -13,31 +13,46 @@ export default function Register() {
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
   const [error, setError] = useState('')
+  // RACE-71: campo que debe corregirse; el error se asocia a él y recibe el foco.
+  const [invalid, setInvalid] = useState('')
+  const formRef = useRef(null)
   const [pending, setPending] = useState(false)
+
+  function reject(field, message) {
+    setError(message)
+    setInvalid(field)
+    formRef.current?.elements[field]?.focus()
+  }
+
+  const validity = (field, help) => ({
+    'aria-invalid': invalid === field || undefined,
+    'aria-describedby': [help, invalid === field && 'register-error'].filter(Boolean).join(' ') || undefined,
+  })
 
   async function submit(event) {
     event.preventDefault()
     setError('')
+    setInvalid('')
 
     if (pending) return
 
     if (name.trim().length < 2 || name.trim().length > 100) {
-      setError('El nombre debe tener entre 2 y 100 caracteres.')
+      reject('name', 'El nombre debe tener entre 2 y 100 caracteres.')
       return
     }
 
     if (password.length < 8) {
-      setError('La contraseña debe tener al menos 8 caracteres.')
+      reject('password', 'La contraseña debe tener al menos 8 caracteres.')
       return
     }
 
     if (new TextEncoder().encode(password).length > 72) {
-      setError('La contraseña supera la longitud permitida.')
+      reject('password', 'La contraseña supera la longitud permitida.')
       return
     }
 
     if (password !== confirmation) {
-      setError('Las contraseñas no coinciden.')
+      reject('confirmation', 'Las contraseñas no coinciden.')
       return
     }
 
@@ -57,7 +72,8 @@ export default function Register() {
         },
       })
     } catch (failure) {
-      setError(errorMessage(failure))
+      if (failure.response?.status === 409) reject('email', errorMessage(failure))
+      else setError(errorMessage(failure))
     } finally {
       setPending(false)
     }
@@ -80,7 +96,7 @@ export default function Register() {
         deportivos y consultar tus resultados.
       </p>
 
-      <form onSubmit={submit}>
+      <form ref={formRef} onSubmit={submit}>
         <label>
           Nombre completo
           <input
@@ -92,6 +108,7 @@ export default function Register() {
             maxLength={100}
             value={name}
             onChange={(event) => setName(event.target.value)}
+            {...validity('name')}
             required
           />
         </label>
@@ -106,6 +123,7 @@ export default function Register() {
             maxLength={254}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
+            {...validity('email')}
             required
           />
         </label>
@@ -121,9 +139,11 @@ export default function Register() {
             maxLength={72}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
+            {...validity('password', 'register-password-help')}
             required
           />
         </label>
+        <p id="register-password-help" className="hint">Mínimo 8 caracteres.</p>
 
         <label>
           Confirmar contraseña
@@ -138,6 +158,7 @@ export default function Register() {
             onChange={(event) =>
               setConfirmation(event.target.value)
             }
+            {...validity('confirmation')}
             required
           />
         </label>
@@ -146,7 +167,7 @@ export default function Register() {
           {pending ? 'Registrando…' : 'Crear cuenta'}
         </button>
 
-        {error && <p role="alert">{error}</p>}
+        {error && <p id="register-error" role="alert">{error}</p>}
       </form>
 
       <p>
