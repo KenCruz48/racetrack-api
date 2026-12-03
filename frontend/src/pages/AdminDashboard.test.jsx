@@ -78,6 +78,8 @@ function server(users = { 'jwt-org': organizer }) {
     if (url === '/users/me') return users[token] ? ok({ user: users[token] }) : fail(config, 401, 'Credenciales invalidas')
     if (method === 'GET' && url.startsWith('/events/mine')) return ok({ events: state.events, page: 1, limit: 100 })
     if (method === 'GET' && url.startsWith('/categories')) return ok(state.categories)
+    // RACE-68: la sección Usuarios del panel consulta GET /users (vacía en estas pruebas).
+    if (method === 'GET' && url.startsWith('/users?')) return ok({ users: [], page: 1, limit: 20, total: 0 })
     let match = url.match(/^\/events\/([\w-]+)\/participants/)
     if (match) return ok({ participants: state.participants[match[1]] || [], page: 1, limit: 100 })
     match = url.match(/^\/events\/([\w-]+)\/ranking/)

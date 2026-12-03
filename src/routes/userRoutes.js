@@ -2,6 +2,7 @@ const express = require('express');
 const userController = require('../controllers/userController');
 const authController = require('../controllers/authController');
 const authMiddleware = require('../middlewares/authMiddleware');
+const authorizeRoles = require('../middlewares/authorizeRoles');
 const avatarUpload = require('../middlewares/avatarUpload');
 const { createAuthLimiter } = require('../middlewares/security');
 
@@ -38,6 +39,24 @@ router.patch(
   createAuthLimiter({ limit: 20, methods: ['PATCH'] }),
   avatarUpload,
   userController.updateAvatar
+);
+
+// RACE-68: administración de usuarios. Se declaran después de /me y
+// /me/avatar; el identificador se valida como ObjectId en el servicio, por lo
+// que "me" nunca se interpreta como un usuario. Solo el rol organizador vigente
+// (consultado en MongoDB en cada petición) puede usarlas.
+router.get(
+  '/',
+  authMiddleware,
+  authorizeRoles('organizador'),
+  userController.listUsers
+);
+
+router.patch(
+  '/:id',
+  authMiddleware,
+  authorizeRoles('organizador'),
+  userController.updateUser
 );
 
 module.exports = router;

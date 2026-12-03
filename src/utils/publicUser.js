@@ -12,4 +12,14 @@ function publicUser(user) {
   };
 }
 
-module.exports = { publicUser };
+// RACE-68: representacion para la administracion de usuarios (solo organizador).
+// Agrega "active" para que el organizador sepa por que una cuenta no se puede
+// editar. Nunca incluye passwordHash, tokens, avatar.publicId ni fechas internas.
+function adminUser(user) {
+  return {
+    ...publicUser(user),
+    active: user.active !== false,
+  };
+}
+
+module.exports = { publicUser, adminUser };

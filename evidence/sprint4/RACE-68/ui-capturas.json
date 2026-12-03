@@ -1,0 +1,355 @@
+{
+  "ticket": "RACE-68",
+  "fecha": "2026-12-03T01:18:17.789Z",
+  "ambiente": "Local: vite preview :4173 + API :3200 sobre MongoDB en memoria (replica set desechable). Cuentas ficticias.",
+  "capturas": [
+    {
+      "archivo": "RACE-68/01-admin-dashboard-usuarios.png",
+      "descripcion": "Panel de organización con la nueva navegación interna «Usuarios y roles»",
+      "ruta": "/organizacion",
+      "ancho": 1262
+    },
+    {
+      "archivo": "RACE-68/02-listado-usuarios.png",
+      "descripcion": "Listado de usuarios desde la API: avatar o iniciales, nombre, correo, rol, estado y acción Editar",
+      "ruta": "/organizacion",
+      "ancho": 1262
+    },
+    {
+      "archivo": "RACE-68/03-busqueda-usuario.png",
+      "descripcion": "Búsqueda por nombre o correo resuelta por el servidor",
+      "ruta": "/organizacion",
+      "ancho": 1262
+    },
+    {
+      "archivo": "RACE-68/04-filtro-por-rol.png",
+      "descripcion": "Filtro por rol (organizadores) aplicado en la API",
+      "ruta": "/organizacion",
+      "ancho": 1262
+    },
+    {
+      "archivo": "RACE-68/05-modal-editar-usuario.png",
+      "descripcion": "Modal de edición: nombre y rol actuales, selector de rol y explicación de permisos",
+      "ruta": "/organizacion",
+      "ancho": 1262
+    },
+    {
+      "archivo": "RACE-68/06-nombre-actualizado.png",
+      "descripcion": "Nombre actualizado y persistido: visible después de recargar la página",
+      "ruta": "/organizacion",
+      "ancho": 1262
+    },
+    {
+      "archivo": "RACE-68/13-validacion-nombre.png",
+      "descripcion": "Validación del nombre (2 a 100 caracteres) dentro del modal",
+      "ruta": "/organizacion",
+      "ancho": 1262
+    },
+    {
+      "archivo": "RACE-68/14-error-modal-recuperable.png",
+      "descripcion": "Error 409 del servidor dentro del modal: conserva los datos y permite cancelar o reintentar",
+      "ruta": "/organizacion",
+      "ancho": 1262
+    },
+    {
+      "archivo": "RACE-68/07-cambio-rol-confirmacion.png",
+      "descripcion": "Confirmación explícita del cambio de rol con la explicación de los nuevos permisos",
+      "ruta": "/organizacion",
+      "ancho": 1262
+    },
+    {
+      "archivo": "RACE-68/08-corredor-promovido.png",
+      "descripcion": "Corredor promovido: confirmación y fila con el rol Organizador",
+      "ruta": "/organizacion",
+      "ancho": 1262
+    },
+    {
+      "archivo": "RACE-68/09-menu-nuevo-organizador.png",
+      "descripcion": "Sesión de Mateo tras la promoción: menú de organizador y acceso al panel",
+      "ruta": "/organizacion",
+      "ancho": 1262
+    },
+    {
+      "archivo": "RACE-68/10-revocacion-rol.png",
+      "descripcion": "Revocación: confirmación para pasar a Paula de Organizador a Corredor",
+      "ruta": "/organizacion",
+      "ancho": 1262
+    },
+    {
+      "archivo": "RACE-68/11-permisos-revocados.png",
+      "descripcion": "Sesión de Paula tras la revocación: la siguiente acción recibe 403, la sesión se conserva y el menú pasa a corredor",
+      "ruta": "/organizacion",
+      "ancho": 1262
+    },
+    {
+      "archivo": "RACE-68/12-corredor-acceso-denegado.png",
+      "descripcion": "Corredora que abre /organizacion: acceso no autorizado",
+      "ruta": "/organizacion",
+      "ancho": 1262
+    },
+    {
+      "archivo": "RACE-68/16-usuarios-tableta-768px.png",
+      "descripcion": "Sección Usuarios a 768 px",
+      "ruta": "/organizacion",
+      "ancho": 750
+    },
+    {
+      "archivo": "RACE-68/15-usuarios-movil-390px.png",
+      "descripcion": "Sección Usuarios a 390 px reales: la tabla se desplaza dentro de su contenedor",
+      "ruta": "/organizacion",
+      "ancho": 390
+    },
+    {
+      "archivo": "RACE-68/17-pruebas-rbac.png",
+      "descripcion": "Reporte generado con las respuestas HTTP y los documentos de MongoDB obtenidos en esta ejecución",
+      "ruta": "(reporte HTML generado localmente con los resultados de esta ejecución)",
+      "ancho": 1262
+    }
+  ],
+  "pasos": [
+    "Teclado: Enter en «Usuarios y roles» mueve el foco a #users-title",
+    "Listado real desde GET /users?limit=20&page=1: 8 usuarios, p. ej. [\"Carla Corredora Demo\",\"corredora@racetrack.demo.invalid\",\"Corredor\",\"Activa\"]",
+    "Búsqueda «lucía» (GET /users?search=lucía): [[\"Lucía Corredora Demo\",\"lucia@racetrack.demo.invalid\",\"Corredor\",\"Activa\"]]",
+    "Filtro rol=organizador: [\"Oscar Organizador Demo Tu cuenta\",\"Paula Organizadora Demo\"]",
+    "Flujo A: PATCH /users/:id { name } → 200; tras recargar la página el listado y MongoDB muestran «Lucía Fernández Demo»",
+    "Flujo E: nombre «A» → validación en el formulario, sin petición al servidor",
+    "Flujo E: cuenta desactivada mientras el modal estaba abierto → 409 «La cuenta está inactiva y no se puede modificar desde la administración»; el modal conserva «Sofía Ruiz Demo»",
+    "Tras cancelar el panel sigue operativo (overflow del body «»); el listado recargado muestra a Sofía como Inactiva y sin acción Editar",
+    "Flujo B: PATCH /users/:id { role: organizador } → 200; MongoDB role=organizador; mismo JWT: GET /users 403 → 200, /users/me role=organizador",
+    "Flujo B: Mateo inicia sesión y entra directamente a /organizacion; menú: [\"Carreras\",\"Panel de organización\",\"MDMi perfil\",\"Rol: Organizador\"]",
+    "Flujo C: PATCH { role: corredor } → 200; mismo JWT: GET /users 403, PATCH 403, /users/me role=corredor. En su navegador la siguiente acción recibió 403 y la interfaz cambió a «Acceso no autorizado»; menú: [\"Carreras\",\"Mis inscripciones\",\"PDMi perfil\",\"Rol: Corredor\"]",
+    "Flujo D: Carla ve «Acceso no autorizado»; GET /users 403, PATCH propio/ajeno 403, PATCH /users/me con role 400; MongoDB sin cambios",
+    "GET /users devuelve solo [\"id\",\"name\",\"email\",\"role\",\"avatar\",\"active\"]; sin passwordHash, publicId ni tokens"
+  ],
+  "http": [
+    {
+      "caso": "Mateo (corredor) GET /users antes de la promoción",
+      "esperado": 403,
+      "obtenido": 403,
+      "ok": true
+    },
+    {
+      "caso": "Mateo, mismo JWT, GET /users tras la promoción",
+      "esperado": 200,
+      "obtenido": 200,
+      "ok": true
+    },
+    {
+      "caso": "Mateo, mismo JWT, GET /users/me",
+      "esperado": 200,
+      "obtenido": 200,
+      "ok": true
+    },
+    {
+      "caso": "Paula (organizadora) GET /users antes de la revocación",
+      "esperado": 200,
+      "obtenido": 200,
+      "ok": true
+    },
+    {
+      "caso": "Paula, mismo JWT, GET /users tras la revocación",
+      "esperado": 403,
+      "obtenido": 403,
+      "ok": true
+    },
+    {
+      "caso": "Paula, mismo JWT, PATCH /users/:id",
+      "esperado": 403,
+      "obtenido": 403,
+      "ok": true
+    },
+    {
+      "caso": "Paula, mismo JWT, GET /events/mine",
+      "esperado": 403,
+      "obtenido": 403,
+      "ok": true
+    },
+    {
+      "caso": "Paula, mismo JWT, GET /users/me",
+      "esperado": 200,
+      "obtenido": 200,
+      "ok": true
+    },
+    {
+      "caso": "Carla (corredora) GET /users",
+      "esperado": 403,
+      "obtenido": 403,
+      "ok": true
+    },
+    {
+      "caso": "Carla PATCH /users/:propio { role: organizador }",
+      "esperado": 403,
+      "obtenido": 403,
+      "ok": true
+    },
+    {
+      "caso": "Carla PATCH /users/:otro { name }",
+      "esperado": 403,
+      "obtenido": 403,
+      "ok": true
+    },
+    {
+      "caso": "Carla PATCH /users/me { role: organizador }",
+      "esperado": 400,
+      "obtenido": 400,
+      "ok": true
+    },
+    {
+      "caso": "Carla PATCH /users/me { name, role }",
+      "esperado": 400,
+      "obtenido": 400,
+      "ok": true
+    },
+    {
+      "caso": "Sin token GET /users",
+      "esperado": 401,
+      "obtenido": 401,
+      "ok": true
+    },
+    {
+      "caso": "JWT manipulado GET /users",
+      "esperado": 401,
+      "obtenido": 401,
+      "ok": true
+    },
+    {
+      "caso": "Carla con sessionStorage alterado GET /users",
+      "esperado": 403,
+      "obtenido": 403,
+      "ok": true
+    },
+    {
+      "caso": "Oscar PATCH /users/:propio { role: corredor }",
+      "esperado": 403,
+      "obtenido": 403,
+      "ok": true
+    },
+    {
+      "caso": "Oscar PATCH { passwordHash } (asignación masiva)",
+      "esperado": 400,
+      "obtenido": 400,
+      "ok": true
+    },
+    {
+      "caso": "Oscar PATCH { role: admin }",
+      "esperado": 400,
+      "obtenido": 400,
+      "ok": true
+    },
+    {
+      "caso": "Oscar GET /users?role[$ne]=corredor (inyección)",
+      "esperado": 400,
+      "obtenido": 400,
+      "ok": true
+    },
+    {
+      "caso": "Oscar GET /users (datos sensibles)",
+      "esperado": 200,
+      "obtenido": 200,
+      "ok": true
+    }
+  ],
+  "mongo": [
+    {
+      "caso": "Flujo A: nombre persistido",
+      "documento": {
+        "name": "Lucía Fernández Demo",
+        "role": "corredor",
+        "active": true
+      },
+      "ok": true
+    },
+    {
+      "caso": "Flujo E: validación sin cambios",
+      "documento": {
+        "name": "Valentina Corredora Demo",
+        "role": "corredor",
+        "active": true
+      },
+      "ok": true
+    },
+    {
+      "caso": "Flujo E: 409 sin modificación",
+      "documento": {
+        "name": "Sofía Corredora Demo",
+        "role": "corredor",
+        "active": false
+      },
+      "ok": true
+    },
+    {
+      "caso": "Flujo B: rol organizador en MongoDB",
+      "documento": {
+        "name": "Mateo Corredor Demo",
+        "role": "organizador",
+        "active": true
+      },
+      "ok": true
+    },
+    {
+      "caso": "Flujo C: rol corredor en MongoDB",
+      "documento": {
+        "name": "Paula Organizadora Demo",
+        "role": "corredor",
+        "active": true
+      },
+      "ok": true
+    },
+    {
+      "caso": "Flujo D: Carla sigue siendo corredora",
+      "documento": {
+        "name": "Carla Corredora Demo",
+        "role": "corredor",
+        "active": true
+      },
+      "ok": true
+    },
+    {
+      "caso": "Flujo D: Lucía sin cambios ajenos",
+      "documento": {
+        "name": "Lucía Fernández Demo",
+        "role": "corredor",
+        "active": true
+      },
+      "ok": true
+    }
+  ],
+  "layout": [
+    {
+      "vista": "panel con usuarios / escritorio 1280px",
+      "ancho": 1262,
+      "clientWidth": 1247,
+      "desbordados": [],
+      "modalDentro": null,
+      "scrollWidth": 1247,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "usuarios / tableta 768px",
+      "ancho": 750,
+      "clientWidth": 735,
+      "desbordados": [],
+      "modalDentro": null,
+      "scrollWidth": 735,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "usuarios / móvil 390px (emulación CDP)",
+      "ancho": 390,
+      "clientWidth": 390,
+      "desbordados": [],
+      "modalDentro": null,
+      "scrollWidth": 390,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "modal de edición / móvil 390px",
+      "ancho": 390,
+      "clientWidth": 390,
+      "desbordados": [],
+      "modalDentro": true,
+      "scrollWidth": 390,
+      "sinDesbordeHorizontal": true
+    }
+  ]
+}

@@ -46,7 +46,7 @@ export default function EventsSection({ resource, page, onPage, onManageResults 
   return (
     <section className="panel admin-section" aria-labelledby="events-title">
       <div className="section-head">
-        <h2 id="events-title" className="section-title">Mis carreras</h2>
+        <h2 id="events-title" className="section-title" tabIndex={-1}>Mis carreras</h2>
         <button type="button" id="event-create" onClick={() => { setMessage(''); setDialog({ type: 'create' }) }}>
           Nueva carrera
         </button>

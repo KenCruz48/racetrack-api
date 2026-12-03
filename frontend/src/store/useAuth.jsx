@@ -1,6 +1,7 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useRef,
@@ -29,6 +30,9 @@ export function AuthProvider({ children }) {
 
   // Identificar operaciones de autenticacion vigentes.
   const operationRef = useRef(0)
+
+  // RACE-68: consulta de /users/me en curso (una sola a la vez).
+  const refreshRef = useRef(null)
 
   useEffect(() => {
     const token = sessionStorage.getItem(sessionKey)
@@ -181,6 +185,46 @@ export function AuthProvider({ children }) {
     return updated
   }
 
+  // RACE-68: volver a consultar el usuario vigente (rol incluido) sin cerrar
+  // la sesion. Se usa cuando el backend responde 403: el rol pudo cambiar
+  // despues de iniciar sesion. Solo hay una consulta en curso a la vez y sus
+  // errores no cierran la sesion (un 401 ya lo gestiona el interceptor).
+  const refreshUser = useCallback(() => {
+    const token = sessionStorage.getItem(sessionKey)
+    if (!token) return Promise.resolve(null)
+    if (refreshRef.current) return refreshRef.current
+
+    const operation = operationRef.current
+    const pending = api.get('/users/me')
+      .then(({ data }) => {
+        if (
+          operation !== operationRef.current ||
+          sessionStorage.getItem(sessionKey) !== token
+        ) {
+          return null
+        }
+        setUser(data.data.user)
+        return data.data.user
+      })
+      .catch(() => null)
+      .finally(() => {
+        refreshRef.current = null
+      })
+
+    refreshRef.current = pending
+    return pending
+  }, [])
+
+  // RACE-68: aplicar al usuario autenticado los datos que un organizador
+  // acaba de guardar sobre su propia cuenta (solo el nombre es editable).
+  const syncUser = useCallback((updated) => {
+    setUser((current) => (
+      current && updated && current.id === updated.id
+        ? { ...current, name: updated.name }
+        : current
+    ))
+  }, [])
+
   // Cerrar sesion y limpiar todos los estados.
   // RACE-66: { expired: true } cuando el backend rechaza el token vigente.
   function logout(options) {
@@ -216,6 +260,14 @@ export function AuthProvider({ children }) {
         ) {
           // 401: sesion expirada o revocada. Un 403 conserva la sesion.
           logout({ expired: true })
+        } else if (
+          failure.response?.status === 403 &&
+          currentToken &&
+          sent === `Bearer ${currentToken}` &&
+          failure.config?.url !== '/users/me'
+        ) {
+          // RACE-68: el rol pudo cambiar; actualizar permisos y menu.
+          refreshUser()
         }
 
         return Promise.reject(failure)
@@ -225,7 +277,7 @@ export function AuthProvider({ children }) {
     return () => {
       api.interceptors.response.eject(interceptor)
     }
-  }, [])
+  }, [refreshUser])
 
   return (
     <AuthContext.Provider
@@ -239,6 +291,8 @@ export function AuthProvider({ children }) {
         logout,
         updateProfile,
         updateAvatar,
+        refreshUser,
+        syncUser,
       }}
     >
       {children}
