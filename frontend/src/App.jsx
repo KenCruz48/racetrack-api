@@ -8,7 +8,7 @@ import Register from './pages/Register'
 import Dashboard from './pages/Dashboard'
 import Ranking from './pages/Ranking'
 import Profile from './pages/Profile'
-import OrganizerPanel from './pages/OrganizerPanel'
+import AdminDashboard from './pages/AdminDashboard'
 
 export default function App() {
   return (
@@ -46,7 +46,7 @@ export default function App() {
           <Route element={<ProtectedRoute roles={PROTECTED_ROUTES['/organizacion']} />}>
             <Route
               path="organizacion"
-              element={<OrganizerPanel />}
+              element={<AdminDashboard />}
             />
           </Route>
 

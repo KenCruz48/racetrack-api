@@ -60,3 +60,55 @@ html, body { overflow-x: hidden; }
   .nav-links > .role-badge { align-self: flex-start; padding: .1rem .55rem; }
   .nav-links > button { text-align: left; }
 }
+/* RACE-67: panel administrativo del organizador */
+.admin { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+.admin > *, .admin-header > * { min-width: 0; }
+.admin-header { display: grid; gap: .6rem; }
+.admin-account { display: flex; align-items: center; gap: 1rem; }
+.admin-account > div { min-width: 0; }
+.admin-account h1 { margin-bottom: .2rem; overflow-wrap: anywhere; }
+.admin-header .actions { margin-top: 0; }
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .75rem; margin: .4rem 0 0; }
+.stat { background: #f1f6f2; border: 1px solid #d8e0d7; border-radius: .5rem; padding: .65rem .8rem; }
+.stat dt { font-size: .85rem; color: #4b5d52; }
+.stat dd { margin: 0; font-size: 1.6rem; font-weight: 800; color: #164934; }
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+.section-head .section-title { margin-top: 0; }
+.subsection-title { font-size: 1.05rem; margin: 1.2rem 0 .4rem; }
+.toolbar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin-top: 1rem; }
+.toolbar .field { flex: 1 1 12rem; }
+.field { display: grid; gap: .35rem; min-width: 0; }
+.field > label { font-weight: 650; }
+.field.narrow { max-width: 28rem; margin-top: .6rem; }
+.form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .9rem; }
+textarea { font: inherit; min-width: 0; padding: .6rem; border: 1px solid #748679; border-radius: .35rem; resize: vertical; }
+[aria-invalid=true] { border-color: #8a2c1b; box-shadow: 0 0 0 1px #8a2c1b; }
+.field-error, .form-error { color: #8a2c1b; font-size: .9rem; font-weight: 600; }
+.success { color: #164934; background: #e6efe8; border-left: 4px solid #2f7a4d; padding: .5rem .75rem; border-radius: .25rem; }
+.notice { background: #fff6e8; border-left: 4px solid #9d510b; padding: .5rem .75rem; border-radius: .25rem; }
+.notice [role=alert] { margin: 0 0 .4rem; }
+.status { display: inline-block; font-size: .8rem; font-weight: 700; border-radius: 999px; padding: .05rem .55rem; border: 1px solid; }
+.status-active { color: #164934; background: #e6efe8; border-color: #b9cfbf; }
+.status-cancelled, .status-inactive { color: #7a2a1a; background: #fbeae6; border-color: #e3b9ae; }
+.cell-meta { display: block; font-size: .85rem; color: #4b5d52; }
+.row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
+button.small { padding: .3rem .6rem; font-size: .9rem; }
+button.danger { background: #8a2c1b; border-color: #8a2c1b; color: #fff; }
+button.danger-text { color: #8a2c1b; border-color: #c98f81; }
+.time-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; border: 1px solid #d8e0d7; border-radius: .4rem; padding: .6rem .8rem .9rem; margin: 0; min-width: 0; }
+.time-fields legend { font-weight: 650; padding: 0 .3rem; }
+.ranking-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .3rem; }
+.ranking-list .rank { font-weight: 800; color: #164934; }
+.modal-backdrop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 1rem; background: rgb(19 44 34 / .55); overflow-y: auto; }
+.modal { width: min(100%, 34rem); max-height: calc(100vh - 2rem); overflow-y: auto; box-shadow: 0 1rem 3rem rgb(0 0 0 / .25); }
+.modal h2 { font-size: 1.35rem; }
+.modal form { margin-top: .6rem; }
+.modal-actions { justify-content: flex-end; }
+.modal-actions button { justify-self: auto; }
+.admin td, .admin th { vertical-align: top; }
+@media (max-width: 47.99rem) {
+  .admin-account { align-items: flex-start; }
+  .admin-account h1 { font-size: 1.9rem; }
+  .time-fields { grid-template-columns: 1fr; }
+  .modal-actions { flex-direction: column-reverse; align-items: stretch; }
+}
