@@ -653,6 +653,7 @@ test(
 
         return {
           id: organizerId,
+          role: 'organizador', // RACE-66: la operacion exige el rol organizador vigente.
         };
       }
     );

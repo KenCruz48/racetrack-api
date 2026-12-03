@@ -1,7 +1,7 @@
 # Guía operativa de infraestructura y liberación — Kevin / Sprint 4
 
 Responsable: Kevin Cruz (RACE-61, RACE-62, RACE-63, RACE-69, RACE-70 y RACE-78).
-Estado verificado el 02/12/2026 (GMT-5). Complementa el [manual técnico](MANUAL_TECNICO.md)
+Actualización de integración del 03/12/2026 (GMT-5). Complementa el [manual técnico](MANUAL_TECNICO.md)
 y el [procedimiento de release y rollback](RELEASE_Y_ROLLBACK.md). Aquí se explica
 **cómo operar** el flujo, paso a paso. Ver también el [guion de presentación](PRESENTACION_KEVIN.md).
 
@@ -204,7 +204,7 @@ incidente de Render; `recoveryMilliseconds` no es el tiempo de recuperación de 
 | Decenas de vulnerabilidades tras `npm ci` | Herramientas de desarrollo | No ejecutar `npm audit fix --force`; revisar `npm audit --omit=dev` |
 | `$GIT_DIR too big` | Ruta de carpeta demasiado larga en Windows | Trabajar desde una ruta más corta |
 
-## Estado y límites (02/12/2026)
+## Estado y límites de la liberación
 
 | Tema | Estado | Evidencia |
 | --- | --- | --- |
@@ -215,7 +215,8 @@ incidente de Render; `recoveryMilliseconds` no es el tiempo de recuperación de 
 | Rollback real en Render | No ensayado | El botón existe; no se ejecutó en producción |
 | Tiempo de recuperación de producción | No medido | No hubo incidente real |
 | Base de producción | Demostración | `/ready` responde `"demonstration": true` |
-| Despliegue automático desde GitHub | Por confirmar | Figura en el workflow; no se revisó su última ejecución |
-| Respaldo BSON y restauración de prueba | Por confirmar | Figura en el manual técnico; no se ejecutó aquí |
-| Registro, perfil y avatar (RACE-64/65) | En `develop`, no en `prod` | PR 57 y 58; no verificados en producción |
-| Pruebas finales, Selenium ampliado, UAT y manual visual de usuario | Fuera de esta guía | RACE-72–RACE-77 (Vanessa) |
+| Despliegue automático desde GitHub | Verificado | [Ejecución 46976802404](https://github.com/KenCruz48/racetrack-api/actions/runs/46976802404), push de prod `82400ad`, ambos servicios live y smoke aprobado. Las ejecuciones posteriores conservan su SHA propio |
+| Respaldo BSON y restauración de prueba | Verificado el 02/12 | [Reporte nativo](evidencia/atlas-restauracion-20261202.json): 14 documentos, cinco colecciones, índices y limpieza en QA |
+| Registro, perfil, avatar, roles y panel | Integrados para liberación | La promoción del conjunto utiliza PR develop → prod; comprobar el SHA y la regresión remota de esa publicación |
+| Pruebas finales y manual visual | Integrados desde las ramas del equipo | RACE-72–RACE-77; los archivos conservan sus fechas y ambientes originales |
+| UAT y aceptación | Parcial | Corte RACE-75: 9/49 casos sin cuenta y 40 bloqueados, sin acta firmada. La regresión técnica posterior no sustituye la aceptación humana |

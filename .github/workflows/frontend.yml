@@ -27,7 +27,14 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm --prefix frontend ci
       - run: npm --prefix frontend run lint
-      - run: npm --prefix frontend test
+      - run: npm --prefix frontend run test:vitest
+      - run: npm --prefix frontend run test:jest:coverage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontend-coverage
+          path: frontend/coverage/
+          if-no-files-found: error
       - run: npm --prefix frontend run build
       - name: Compilar Static Site en la raíz
         run: npm --prefix frontend run build
@@ -47,6 +54,8 @@ jobs:
       E2E_RANKING_EVENT: ${{ vars.RENDER_QA_RANKING_EVENT }}
       E2E_EMAIL: ${{ secrets.RENDER_QA_EMAIL }}
       E2E_PASSWORD: ${{ secrets.RENDER_QA_PASSWORD }}
+      E2E_ORGANIZER_EMAIL: ${{ secrets.RENDER_QA_ORGANIZER_EMAIL }}
+      E2E_ORGANIZER_PASSWORD: ${{ secrets.RENDER_QA_ORGANIZER_PASSWORD }}
       MONGOMS_DISABLE_POSTINSTALL: '1'
     steps:
       - uses: actions/checkout@v4
@@ -58,6 +67,7 @@ jobs:
         run: node scripts/smoke.js
       - run: npm --prefix frontend run test:e2e
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: frontend-render-qa
           path: evidence/generated/frontend/

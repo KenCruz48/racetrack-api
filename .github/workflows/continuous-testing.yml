@@ -47,9 +47,15 @@ jobs:
           NODE_ENV: test
 
       - name: Ejecutar pruebas unitarias e integración con Jest
-        run: npm run test:jest
+        run: npm run test:jest:coverage
         env:
           NODE_ENV: test
+      - uses: actions/upload-artifact@v4
+        if: matrix.node == '24' && always()
+        with:
+          name: backend-coverage
+          path: coverage/
+          if-no-files-found: error
       - name: Ensayar promoción y rollback aislados
         if: matrix.node == '24'
         run: npm run release:rehearse

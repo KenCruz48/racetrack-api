@@ -1,6 +1,6 @@
 # RaceTrack — manual técnico del Sprint 4
 
-Responsable de infraestructura y liberación: Kevin Cruz. Revisión: 02/12/2026.
+Responsable de infraestructura y liberación: Kevin Cruz. Revisión: 03/12/2026.
 
 ## Arquitectura y publicación
 
@@ -28,7 +28,9 @@ Selenium/POM en `frontend/tests_ui_selenium`.
 Stack real: Node.js 22+, Express 5, Mongoose/MongoDB, bcryptjs, JWT; React, Vite,
 Axios, React Router y Context API. Se conserva Context API: el ejemplo con Zustand
 del docente no cambia automáticamente el stack implementado. Las pruebas de
-componentes actuales usan Vitest/RTL; la ampliación Jest/RTL exigida está en RACE-73.
+componentes usan Vitest/RTL y Jest/RTL, incluida la ampliación RACE-73 de Login,
+ProtectedRoute, navegación, perfil, corredor y AdminDashboard. CI conserva sus
+informes de cobertura por separado; no suma porcentajes de distintas herramientas.
 
 ## Ramas y CI
 
@@ -106,6 +108,9 @@ conserva para compatibilidad; no reemplaza el Static Site exigido en el parcial.
 |---|---|
 | POST /users/register, POST /users/login | Registro y token JWT. |
 | GET /users/me | Usuario autenticado; sin token devuelve 401. |
+| PATCH /users/me | Actualizar el nombre del perfil propio. |
+| PATCH /users/me/avatar | Imagen multipart propia validada y recodificada; almacenamiento en Cloudinary. |
+| GET /users, PATCH /users/:id | Consulta y administración de usuarios; exige organizador vigente. |
 | GET /events, GET /events/:id | Catálogo y detalle. |
 | POST /events, PATCH /events/:id, PATCH /events/:id/cancel | Crear/actualizar/cancelar conservando historial. |
 | GET /events/:id/participants | Participantes; requiere autenticación y permisos de propietario. |
@@ -118,7 +123,9 @@ conserva para compatibilidad; no reemplaza el Static Site exigido en el parcial.
 `GET /health` comprueba el proceso; `GET /ready` devuelve 200 con MongoDB conectado
 y 503 sin conexión. HTTP 400/401/403/404/409/413/429 se maneja según validación,
 autenticación, permisos, inexistencia, conflictos, tamaño y límite de intentos.
-La ampliación de perfiles, RBAC y panel administrativo sigue en RACE-64–RACE-71.
+La ampliación RACE-64–RACE-71 incorpora perfiles, RBAC y panel administrativo.
+El corredor utiliza `/mi-cuenta`; el organizador utiliza `/organizacion`. Los
+permisos se comprueban en la API y no dependen únicamente del menú de React.
 
 ## Respaldo y recuperación
 
@@ -147,9 +154,10 @@ limpieza final. Reportes sin documentos en `evidence/generated/sprint4/`.
 `npm run verify:cloudinary -- RUTA_ENV_PRIVADO` ejecuta ping autenticado y guarda
 un reporte sin claves. El proveedor confirmó autenticación el 02/12/2026.
 
-RACE-65 implementará la carga autenticada, validación de imagen y persistencia del
-avatar. No hay endpoint público que entregue secretos o firmas sin autorización.
-La configuración no acredita por sí sola la funcionalidad final de foto de perfil.
+RACE-65 implementa carga autenticada, validación y recodificación con sharp,
+persistencia del avatar y sustitución del recurso propio. No hay endpoint público
+que entregue secretos o firmas sin autorización. Diferenciar la prueba local con
+proveedor sustituido de una carga real contra Cloudinary en la publicación.
 
 ## Liberación, recuperación y evidencia
 

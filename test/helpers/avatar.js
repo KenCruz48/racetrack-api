@@ -4,7 +4,7 @@ const zlib = require('node:zlib');
 const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
 const sharp = require('sharp');
-const { MongoMemoryServer } = require('mongodb-memory-server');
+const { MongoMemoryServer, MongoMemoryReplSet } = require('mongodb-memory-server');
 
 const FAKE_CLOUD = 'racetrack-prueba';
 
@@ -78,11 +78,14 @@ function fakeCloudinary(t, cloudinaryService, { delayMs = 0 } = {}) {
   return state;
 }
 
-async function startStack(t, dbName) {
+// replSet: RACE-66 necesita transacciones (inscripciones) en algunas pruebas.
+async function startStack(t, dbName, { replSet = false } = {}) {
   const previousSecret = process.env.JWT_SECRET;
   const secret = crypto.randomBytes(48).toString('hex');
   process.env.JWT_SECRET = secret;
-  const mongo = await MongoMemoryServer.create({ binary: { version: '7.0.14' } });
+  const mongo = replSet
+    ? await MongoMemoryReplSet.create({ binary: { version: '7.0.14' }, replSet: { count: 1 } })
+    : await MongoMemoryServer.create({ binary: { version: '7.0.14' } });
   await mongoose.connect(mongo.getUri(), { dbName });
   const app = require('../../src/app');
   const server = app.listen(0, '127.0.0.1');
@@ -130,7 +133,18 @@ async function startStack(t, dbName) {
     });
   }
 
-  return { base, json, upload, account, expiredToken };
+  // Peticion JSON a cualquier ruta de la API (RACE-66).
+  async function api(method, path, body, token) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const response = await fetch(base.replace('/users', '') + path, {
+      method, headers, body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const text = await response.text();
+    return { status: response.status, text, body: text ? JSON.parse(text) : null };
+  }
+
+  return { base, json, upload, account, expiredToken, api };
 }
 
 function assert201(response) {

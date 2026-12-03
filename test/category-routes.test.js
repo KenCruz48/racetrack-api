@@ -22,7 +22,7 @@ function query(result) {
 }
 
 test('POST /api/v1/categories crea una categoría y responde 201', async t => {
-  t.mock.method(authService, 'authenticate', async () => ({ id }));
+  t.mock.method(authService, 'authenticate', async () => ({ id, role: 'organizador' })); // RACE-66: la operacion exige el rol organizador vigente.
   t.mock.method(Category, 'findOne', () => query(null));
 
   t.mock.method(Category, 'create', async data => ({
@@ -152,7 +152,7 @@ test('GET /api/v1/categories/:id responde 400 ante un identificador inválido', 
 });
 
 test('PATCH /api/v1/categories/:id actualiza una categoría', async t => {
-  t.mock.method(authService, 'authenticate', async () => ({ id }));
+  t.mock.method(authService, 'authenticate', async () => ({ id, role: 'organizador' })); // RACE-66: la operacion exige el rol organizador vigente.
   t.mock.method(Category, 'findOne', () => query(null));
 
   t.mock.method(Category, 'findByIdAndUpdate', (key, update, options) => {
@@ -194,7 +194,7 @@ test('PATCH /api/v1/categories/:id actualiza una categoría', async t => {
 });
 
 test('PATCH /api/v1/categories/:id/deactivate desactiva una categoría', async t => {
-  t.mock.method(authService, 'authenticate', async () => ({ id }));
+  t.mock.method(authService, 'authenticate', async () => ({ id, role: 'organizador' })); // RACE-66: la operacion exige el rol organizador vigente.
   t.mock.method(Category, 'findByIdAndUpdate', (key, update, options) => {
     assert.equal(key, id);
     assert.deepEqual(update, { $set: { status: 'inactive' } });

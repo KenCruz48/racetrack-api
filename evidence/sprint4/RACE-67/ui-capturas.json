@@ -1,0 +1,328 @@
+{
+  "ticket": "RACE-67",
+  "status": "passed",
+  "generatedAt": "2026-12-03T00:47:04.423Z",
+  "entorno": "local",
+  "frontend": "http://localhost:4173 (build estático con vite preview, origen separado como el Static Site de Render)",
+  "api": "http://localhost:3200/api/v1 (scripts/demo-roles-local.js)",
+  "baseDeDatos": "MongoDB en memoria racetrack_demo_roles_local (replica set efímero)",
+  "cuentas": {
+    "corredor": "corredora@racetrack.demo.invalid",
+    "organizador": "organizador@racetrack.demo.invalid",
+    "adicional": "corredor ficticio creado por el script",
+    "contrasenas": "aleatorias, no registradas"
+  },
+  "navegador": "Chrome headless (Selenium)",
+  "verificacionDatosSensibles": "Antes de cada captura se comprobó que ni las contraseñas ni el JWT aparecen en el DOM",
+  "rbacCorredorHttpDirecto": {
+    "POST /events": 403,
+    "PATCH /events/:id": 403,
+    "PATCH /events/:id/cancel": 403,
+    "GET /events/mine": 403,
+    "GET /events/:id/participants": 403,
+    "POST /categories": 403,
+    "PATCH /categories/:id": 403,
+    "PATCH /categories/:id/deactivate": 403,
+    "POST /results": 403
+  },
+  "steps": [
+    "Organizador: /organizacion muestra resumen {\"Activas\":2,\"Canceladas\":0,\"Carreras\":2,\"Inscritos\":0,\"Próximas\":2}",
+    "Listado real desde GET /events/mine: [\"Circuito Nocturno 5K\",\"Media Maratón Demo 21K\"]",
+    "Creación: POST /events → «Carrera Demo Panel 8K» visible en el listado (id 9b5819…)",
+    "Edición: PATCH /events/:id con { name, distance } → «Carrera Demo Panel 10K», 10 km",
+    "Error recuperable: POST /categories duplicado → 409 \"Ya existe una categoría con ese nombre\"; el modal sigue abierto y conserva \"abierta demo\"",
+    "Al cancelar, el modal se cierra y la página queda operativa (overflow del body: \"\")",
+    "Categorías: crear (201), duplicado (409 en el modal) y editar (200)",
+    "Catálogo del corredor: «Carrera Demo Panel 10K» aparece con los datos editados (10 km, Parque Metropolitano) y enlace Inscribirme",
+    "Inscripción del corredor en «Carrera Demo Panel 10K» con la categoría nueva «Juvenil Demo»: confirmada",
+    "Inscripción adicional del corredor en «Media Maratón Demo 21K»: HTTP 201",
+    "Corredor en /organizacion: \"Acceso no autorizado\"; por HTTP directo todas las operaciones administrativas → 403 {\"POST /events\":403,\"PATCH /events/:id\":403,\"PATCH /events/:id/cancel\":403,\"GET /events/mine\":403,\"GET /events/:id/participants\":403,\"POST /categories\":403,\"PATCH /categories/:id\":403,\"PATCH /categories/:id/deactivate\":403,\"POST /results\":403}",
+    "Participantes (GET /events/:id/participants): Carla Corredora Demo Juvenil Demo Sin tiempo — Registrar tiempo",
+    "Resultado: POST /results timeMs 2530250 → clasificación del panel \"1. Carla Corredora Demo — 0:42:10.250\"",
+    "Desactivación lógica de «Juvenil Demo» (PATCH /categories/:id/deactivate) con confirmación",
+    "Tras cancelar: {\"detalleCancelado\":\"200 cancelled\",\"inscritosConservados\":1,\"nuevaInscripcionEnCancelado\":\"409 Evento cancelado\",\"inscripcionConCategoriaInactiva\":\"409 La categoría no está activa\",\"visibleEnCatalogo\":false}",
+    "Sin desborde horizontal del panel ni del modal a 390, 768 y 1280 px; Escape cierra el modal",
+    "Clasificación pública vista por el corredor: 1 Carla Corredora Demo 2.530,250"
+  ],
+  "capturas": [
+    {
+      "archivo": "RACE-67/01-admin-dashboard.png",
+      "descripcion": "Panel de organización: cuenta, accesos a Mi perfil y cierre de sesión, y resumen real de sus carreras",
+      "ruta": "/organizacion"
+    },
+    {
+      "archivo": "RACE-67/02-listado-eventos.png",
+      "descripcion": "Mis carreras: datos reales de GET /events/mine con búsqueda, filtro por estado y acciones",
+      "ruta": "/organizacion"
+    },
+    {
+      "archivo": "RACE-67/03-modal-crear-evento.png",
+      "descripcion": "Modal accesible para crear una carrera con los campos reales de la API",
+      "ruta": "/organizacion"
+    },
+    {
+      "archivo": "RACE-67/04-evento-creado.png",
+      "descripcion": "Carrera creada: mensaje de confirmación y fila nueva en el listado",
+      "ruta": "/organizacion"
+    },
+    {
+      "archivo": "RACE-67/05-modal-editar-evento.png",
+      "descripcion": "Modal de edición con los datos actuales; solo se envían los campos modificados",
+      "ruta": "/organizacion"
+    },
+    {
+      "archivo": "RACE-67/06-evento-actualizado.png",
+      "descripcion": "Carrera actualizada en el listado",
+      "ruta": "/organizacion"
+    },
+    {
+      "archivo": "RACE-67/07-confirmacion-cancelacion.png",
+      "descripcion": "Confirmación explícita: identifica la carrera y explica que el historial se conserva",
+      "ruta": "/organizacion"
+    },
+    {
+      "archivo": "RACE-67/08-evento-cancelado.png",
+      "descripcion": "Carrera cancelada: estado visible, sin acciones de edición, historial conservado",
+      "ruta": "/organizacion"
+    },
+    {
+      "archivo": "RACE-67/09-listado-categorias.png",
+      "descripcion": "Categorías globales con estado y acciones",
+      "ruta": "/organizacion"
+    },
+    {
+      "archivo": "RACE-67/10-crear-categoria.png",
+      "descripcion": "Modal para crear una categoría",
+      "ruta": "/organizacion"
+    },
+    {
+      "archivo": "RACE-67/11-categoria-creada.png",
+      "descripcion": "Categoría creada y visible en el listado",
+      "ruta": "/organizacion"
+    },
+    {
+      "archivo": "RACE-67/12-editar-categoria.png",
+      "descripcion": "Edición de categoría",
+      "ruta": "/organizacion"
+    },
+    {
+      "archivo": "RACE-67/13-categoria-desactivada.png",
+      "descripcion": "Categoría desactivada (estado Inactiva); la inscripción que la usa se conserva",
+      "ruta": "/organizacion"
+    },
+    {
+      "archivo": "RACE-67/14-participantes-evento.png",
+      "descripcion": "Participantes de la carrera propia con su categoría y sin datos sensibles",
+      "ruta": "/organizacion"
+    },
+    {
+      "archivo": "RACE-67/15-registro-resultado.png",
+      "descripcion": "Registro del tiempo oficial (horas, minutos y segundos → milisegundos)",
+      "ruta": "/organizacion"
+    },
+    {
+      "archivo": "RACE-67/16-resultado-registrado.png",
+      "descripcion": "Tiempo registrado: tiempo vigente, puesto y clasificación actualizada",
+      "ruta": "/organizacion"
+    },
+    {
+      "archivo": "RACE-67/17-catalogo-corredor-evento-nuevo.png",
+      "descripcion": "Catálogo del corredor: la carrera creada y editada por el organizador",
+      "ruta": "/"
+    },
+    {
+      "archivo": "RACE-67/18-inscripciones-corredor.png",
+      "descripcion": "Mis inscripciones: el corredor se inscribe en la carrera nueva con la categoría creada",
+      "ruta": "/mi-cuenta"
+    },
+    {
+      "archivo": "RACE-67/19-clasificacion-actualizada.png",
+      "descripcion": "Clasificación pública: el corredor ve el tiempo registrado por el organizador",
+      "ruta": "/clasificacion/6b10bbe3ca1f663b329b5819"
+    },
+    {
+      "archivo": "RACE-67/20-corredor-acceso-denegado.png",
+      "descripcion": "El corredor no accede al panel; la API también responde 403 a cada operación administrativa",
+      "ruta": "/organizacion"
+    },
+    {
+      "archivo": "RACE-67/21-error-modal-recuperable.png",
+      "descripcion": "Error 409 dentro del modal: conserva los datos y permite corregir, reintentar o cancelar",
+      "ruta": "/organizacion"
+    },
+    {
+      "archivo": "RACE-67/22-dashboard-movil.png",
+      "descripcion": "Panel a 390 px: tarjetas de resumen apiladas y tablas con desplazamiento propio",
+      "ruta": "/organizacion"
+    },
+    {
+      "archivo": "RACE-67/23-dashboard-tableta.png",
+      "descripcion": "Panel a 768 px",
+      "ruta": "/organizacion"
+    }
+  ],
+  "diseno": [
+    {
+      "vista": "panel / escritorio 1280px",
+      "ancho": 1262,
+      "clientWidth": 1247,
+      "desbordados": [],
+      "modalDentro": null,
+      "scrollWidth": 1247,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "panel / movil 390px",
+      "ancho": 390,
+      "clientWidth": 390,
+      "desbordados": [],
+      "modalDentro": null,
+      "scrollWidth": 390,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "modal crear carrera / movil 390px",
+      "ancho": 390,
+      "clientWidth": 390,
+      "desbordados": [],
+      "modalDentro": true,
+      "scrollWidth": 390,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "organizador / / movil 390px",
+      "ancho": 390,
+      "clientWidth": 390,
+      "desbordados": [],
+      "modalDentro": null,
+      "scrollWidth": 390,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "organizador /mi-perfil / movil 390px",
+      "ancho": 390,
+      "clientWidth": 390,
+      "desbordados": [],
+      "modalDentro": null,
+      "scrollWidth": 390,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "panel / tableta 768px",
+      "ancho": 750,
+      "clientWidth": 735,
+      "desbordados": [],
+      "modalDentro": null,
+      "scrollWidth": 735,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "modal crear carrera / tableta 768px",
+      "ancho": 750,
+      "clientWidth": 735,
+      "desbordados": [],
+      "modalDentro": true,
+      "scrollWidth": 735,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "organizador / / tableta 768px",
+      "ancho": 750,
+      "clientWidth": 750,
+      "desbordados": [],
+      "modalDentro": null,
+      "scrollWidth": 750,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "organizador /mi-perfil / tableta 768px",
+      "ancho": 750,
+      "clientWidth": 735,
+      "desbordados": [],
+      "modalDentro": null,
+      "scrollWidth": 735,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "panel / escritorio 1280px",
+      "ancho": 1262,
+      "clientWidth": 1247,
+      "desbordados": [],
+      "modalDentro": null,
+      "scrollWidth": 1247,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "modal crear carrera / escritorio 1280px",
+      "ancho": 1262,
+      "clientWidth": 1247,
+      "desbordados": [],
+      "modalDentro": true,
+      "scrollWidth": 1247,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "organizador / / escritorio 1280px",
+      "ancho": 1262,
+      "clientWidth": 1262,
+      "desbordados": [],
+      "modalDentro": null,
+      "scrollWidth": 1262,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "organizador /mi-perfil / escritorio 1280px",
+      "ancho": 1262,
+      "clientWidth": 1247,
+      "desbordados": [],
+      "modalDentro": null,
+      "scrollWidth": 1247,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "corredor /mi-cuenta / movil 390px",
+      "ancho": 390,
+      "clientWidth": 390,
+      "desbordados": [],
+      "modalDentro": null,
+      "scrollWidth": 390,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "corredor / / movil 390px",
+      "ancho": 390,
+      "clientWidth": 390,
+      "desbordados": [],
+      "modalDentro": null,
+      "scrollWidth": 390,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "corredor /mi-perfil / movil 390px",
+      "ancho": 390,
+      "clientWidth": 390,
+      "desbordados": [],
+      "modalDentro": null,
+      "scrollWidth": 390,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "corredor /clasificacion/:id / movil 390px",
+      "ancho": 390,
+      "clientWidth": 390,
+      "desbordados": [],
+      "modalDentro": null,
+      "scrollWidth": 390,
+      "sinDesbordeHorizontal": true
+    },
+    {
+      "vista": "corredor /organizacion / movil 390px",
+      "ancho": 390,
+      "clientWidth": 390,
+      "desbordados": [],
+      "modalDentro": null,
+      "scrollWidth": 390,
+      "sinDesbordeHorizontal": true
+    }
+  ]
+}

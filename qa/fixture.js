@@ -74,6 +74,9 @@ async function startFixture() {
     const userService = require('../src/services/userService');
     const password = 'RaceTrack-QA-2026!';
     const owner = await userService.registerUser({ name: 'QA Organizador', email: 'owner@example.invalid', password });
+    // RACE-66: el registro publico crea corredores; el organizador de QA recibe su rol
+    // de forma explicita y solo en esta base aislada en memoria.
+    await User.updateOne({ _id: owner.id }, { $set: { role: 'organizador' } });
     const runner = await userService.registerUser({ name: 'QA Corredor', email: 'runner@example.invalid', password });
     const category = await Category.create({ name: 'QA Abierta', description: 'Fixture aislado' });
     const event = await Event.create({ name: 'Carrera QA 5K', date: new Date(Date.now() + 86400000),

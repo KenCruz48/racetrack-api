@@ -1,9 +1,10 @@
 # Preparación de Release v1.0.0 — RaceTrack
 
-Fecha del incremento de infraestructura: 02/12/2026. Responsable: Kevin Cruz.
-Estado: candidato del Sprint 4; la aceptación funcional final depende de los
-trabajos de Alexis y Vanessa listados abajo. Este archivo no declara terminado
-todo el producto ni acredita una firma UAT.
+Actualización del candidato: 03/12/2026. Kevin integra la liberación y conserva
+la autoría de las implementaciones de Alexis y las pruebas de Vanessa. Las
+funciones y suites están integradas en develop para promoción por PR a prod.
+La ejecución automatizada no acredita una firma UAT: la aceptación humana final
+se conserva separada de los resultados técnicos.
 
 ## Incluido en este incremento
 
@@ -16,6 +17,12 @@ todo el producto ni acredita una firma UAT.
 - Script de smoke remoto y ensayo aislado de promoción y rollback.
 - Respaldo lógico BSON y restauración de prueba sin sobrescribir datos existentes.
 - Manual técnico, matriz de ambientes y procedimiento de liberación/recuperación.
+- Registro y edición del perfil; carga y sustitución segura del avatar (Alexis).
+- Navegación por corredor/organizador, panel deportivo, usuarios y roles (Alexis).
+- Integración accesible y contratos de frontend/API (Alexis).
+- Jest/RTL de Login, ProtectedRoute, AdminDashboard y flujos adicionales (Vanessa).
+- Cobertura del backend y frontend, Selenium/POM y documentos UAT/métricas (Vanessa).
+- Informes de cobertura archivados por CI y credenciales de QA organizador cifradas.
 
 ## Correcciones
 
@@ -30,12 +37,14 @@ todo el producto ni acredita una firma UAT.
 Catálogo deportivo, autenticación JWT, inscripciones, cupos, duplicados,
 cancelaciones, resultados y clasificación de los incrementos anteriores.
 
-## Trabajo de cierre del equipo
+## Evidencia y límites de aceptación
 
-- Alexis: RACE-64–RACE-68 y RACE-71, perfil/avatar, navegación y administración.
-- Vanessa: RACE-72–RACE-77, Jest/RTL y cobertura final, Selenium ampliado, UAT,
-  métricas y manual visual de usuario.
-- Kevin integra las evidencias finales de ambos en la presentación RACE-78.
+- Kevin verifica el despliegue y smoke por roles después de la promoción.
+- El corte UAT documentado por Vanessa al 02/12/2026 contiene 49 casos: 9 aprobados
+  sin cuenta y 40 bloqueados. No hay acta firmada; no se sustituye por Selenium.
+- Los informes de RACE-72–RACE-77 conservan la fecha, commit y ambiente de sus
+  ejecuciones. Las capturas locales no se presentan como capturas de producción.
+- La presentación RACE-78 incorpora resultados actuales y distingue sus ambientes.
 
 ## Compatibilidad y despliegue
 

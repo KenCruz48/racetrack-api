@@ -161,6 +161,25 @@ async function listEvents(query = {}) {
   };
 }
 
+// RACE-66: eventos propios del organizador (incluye cancelados).
+async function listOwnedEvents(ownerId, query = {}) {
+  objectId(ownerId, 'ID del organizador');
+  const { page, limit, skip } = pagination(query);
+
+  const events = await Event.find({ owner: ownerId })
+    .select(PUBLIC_FIELDS)
+    .sort({ date: 1, _id: 1 })
+    .skip(skip)
+    .limit(limit)
+    .lean();
+
+  return {
+    events,
+    page,
+    limit,
+  };
+}
+
 async function getEvent(id) {
   objectId(id, 'ID de evento');
 
@@ -397,6 +416,7 @@ module.exports = {
   getExampleEvent,
   createEvent,
   listEvents,
+  listOwnedEvents,
   getEvent,
   updateEvent,
   cancelEvent,

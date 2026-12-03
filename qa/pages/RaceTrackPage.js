@@ -4,8 +4,16 @@ class RaceTrackPage {
   constructor(driver) { this.driver = driver; }
   async open(baseUrl) {
     await this.driver.get(baseUrl);
-    await this.driver.wait(until.elementLocated(By.css('.event-card')), 15000);
+    await this.waitForCatalog();
     await this.driver.wait(async () => (await this.driver.findElements(By.css('#category option'))).length > 1, 15000);
+  }
+  async waitForCatalog() {
+    // Las tarjetas anteriores permanecen visibles durante el fetch y se reemplazan
+    // al completarlo. Esperar solo su existencia permite conservar un nodo obsoleto.
+    await this.driver.wait(() => this.driver.executeScript(`
+      return document.getElementById('events')?.getAttribute('aria-busy') === 'false'
+        && document.querySelectorAll('.event-card').length > 0;
+    `), 15000, 'El catálogo no terminó de actualizarse.');
   }
   async fill(id, value) {
     const field = await this.driver.findElement(By.id(id));

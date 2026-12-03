@@ -4,6 +4,9 @@ const registrationController =
 const authMiddleware =
   require('../middlewares/authMiddleware');
 
+const authorizeRoles =
+  require('../middlewares/authorizeRoles');
+
 const router = express.Router();
 
 /**
@@ -13,6 +16,8 @@ const router = express.Router();
 router.post(
   '/',
   authMiddleware,
+  // RACE-66: las inscripciones son una accion del corredor.
+  authorizeRoles('corredor'),
   registrationController.createRegistration
 );
 

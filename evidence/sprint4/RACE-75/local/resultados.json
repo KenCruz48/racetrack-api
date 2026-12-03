@@ -1,0 +1,654 @@
+{
+  "ticket": "RACE-75",
+  "mode": "local",
+  "startedAt": "2026-12-02T23:28:36.634Z",
+  "finishedAt": "2026-12-02T23:29:09.329Z",
+  "browser": "chrome 158.0.8127.89 (sin ventana, 1280x860)",
+  "executedBy": "Ejecución automatizada con asistencia de Claude Code, a solicitud de Vanessa Ruiz",
+  "note": "Comprobación previa en la demo local. No aprueba casos UAT.",
+  "unexpectedRequests": [],
+  "results": [
+    {
+      "id": "DISP-registro",
+      "name": "Disponibilidad de /registro",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:28:37.588Z",
+      "outcome": "coincide",
+      "observed": [
+        "/registro muestra \"Crear cuenta\"."
+      ],
+      "evidence": [
+        "DISP-registro/DISP-registro_local_1-pantalla.png"
+      ],
+      "apiRequests": [],
+      "url": "http://localhost:3000/app/registro",
+      "finishedAt": "2026-12-02T23:28:38.113Z"
+    },
+    {
+      "id": "DISP-perfil",
+      "name": "Disponibilidad de /mi-perfil",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:28:38.118Z",
+      "outcome": "coincide",
+      "observed": [
+        "/mi-perfil muestra \"Iniciar sesión\"."
+      ],
+      "evidence": [
+        "DISP-perfil/DISP-perfil_local_1-pantalla.png"
+      ],
+      "apiRequests": [],
+      "url": "http://localhost:3000/app/ingresar",
+      "finishedAt": "2026-12-02T23:28:38.528Z"
+    },
+    {
+      "id": "COR-06",
+      "name": "Campos vacíos",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:28:38.553Z",
+      "outcome": "coincide",
+      "observed": [
+        "Con los dos campos vacíos, el navegador avisa en el correo: \"Completa este campo\".",
+        "Solo con el correo, avisa en la contraseña: \"Completa este campo\".",
+        "El formulario no se envió."
+      ],
+      "evidence": [
+        "COR-06/COR-06_local_1-contrasena-vacia.png"
+      ],
+      "apiRequests": [],
+      "url": "http://localhost:3000/app/ingresar",
+      "finishedAt": "2026-12-02T23:28:39.541Z"
+    },
+    {
+      "id": "COR-08",
+      "name": "Consulta del catálogo de carreras",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:28:39.546Z",
+      "outcome": "coincide",
+      "observed": [
+        "La tarjeta muestra: 5 km · 1 de enero de 2027 | Circuito universitario 5K · Inscripciones | Pista de atletismo · Escenario académico | 100 cupos disponibles | Ver clasificación | Inscribirme."
+      ],
+      "evidence": [
+        "COR-08/COR-08_local_1-catalogo.png"
+      ],
+      "apiRequests": [
+        "GET /api/v1/events"
+      ],
+      "url": "http://localhost:3000/app/",
+      "finishedAt": "2026-12-02T23:28:40.071Z"
+    },
+    {
+      "id": "COR-13",
+      "name": "Consulta de la clasificación",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:28:40.075Z",
+      "outcome": "coincide",
+      "observed": [
+        "Filas observadas: 1 | Participante Demo 1 | 1.200,000; 1 | Participante Demo 2 | 1.200,000; 3 | Participante Demo 3 | 1.320,000."
+      ],
+      "evidence": [
+        "COR-13/COR-13_local_1-clasificacion.png"
+      ],
+      "apiRequests": [
+        "GET /api/v1/events",
+        "GET /api/v1/events/6b10a99d3c0f1c4e49c611ea/ranking"
+      ],
+      "url": "http://localhost:3000/app/clasificacion/6b10a99d3c0f1c4e49c611ea",
+      "finishedAt": "2026-12-02T23:28:40.555Z"
+    },
+    {
+      "id": "COR-14",
+      "name": "Carrera sin resultados",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:28:40.559Z",
+      "outcome": "coincide",
+      "observed": [
+        "Se mostró \"Todavía no hay resultados.\" y ninguna tabla."
+      ],
+      "evidence": [
+        "COR-14/COR-14_local_1-sin-resultados.png"
+      ],
+      "apiRequests": [
+        "GET /api/v1/events",
+        "GET /api/v1/events/6b10a99d3c0f1c4e49c611e8/ranking"
+      ],
+      "url": "http://localhost:3000/app/clasificacion/6b10a99d3c0f1c4e49c611e8",
+      "finishedAt": "2026-12-02T23:28:41.108Z"
+    },
+    {
+      "id": "COR-21",
+      "name": "Correo no registrado",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:28:41.111Z",
+      "outcome": "coincide",
+      "observed": [
+        "Se mostró \"Credenciales invalidas\", no se abrió ninguna cuenta y el botón quedó disponible para reintentar."
+      ],
+      "evidence": [
+        "COR-21/COR-21_local_1-credenciales.png"
+      ],
+      "apiRequests": [
+        "POST /api/v1/users/login"
+      ],
+      "url": "http://localhost:3000/app/ingresar",
+      "finishedAt": "2026-12-02T23:28:41.861Z"
+    },
+    {
+      "id": "ACC-01",
+      "name": "Ruta privada sin sesión",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:28:41.864Z",
+      "outcome": "coincide",
+      "observed": [
+        "Se abrió \"Iniciar sesión\". Menú: Carreras, Iniciar sesión, Registrarse."
+      ],
+      "evidence": [
+        "ACC-01/ACC-01_local_1-redireccion.png"
+      ],
+      "apiRequests": [],
+      "url": "http://localhost:3000/app/ingresar",
+      "finishedAt": "2026-12-02T23:28:42.083Z"
+    },
+    {
+      "id": "ACC-12",
+      "name": "Sesión con un token no válido",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:28:42.086Z",
+      "outcome": "coincide",
+      "observed": [
+        "Se abrió \"Iniciar sesión\" y el token no válido se eliminó del navegador."
+      ],
+      "evidence": [
+        "ACC-12/ACC-12_local_1-token-rechazado.png"
+      ],
+      "apiRequests": [
+        "GET /api/v1/events",
+        "GET /api/v1/users/me"
+      ],
+      "url": "http://localhost:3000/app/ingresar",
+      "finishedAt": "2026-12-02T23:28:42.581Z"
+    },
+    {
+      "id": "COR-03",
+      "name": "Registro con datos inválidos",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:28:42.764Z",
+      "outcome": "coincide",
+      "observed": [
+        "Contraseña de 5 caracteres: \"Alarga el texto a 8 o más caracteres (actualmente, usas 5 caracteres).\".",
+        "Nombre de un carácter: \"Extiende este texto para que tenga 2 caracteres o más (actualmente usas 1 carácter).\".",
+        "Correo sin formato: \"Incluye un signo \"@\" en la dirección de correo electrónico. La dirección \"sin-formato\" no incluye el signo \"@\".\".",
+        "Confirmación distinta: \"Las contraseñas no coinciden.\"."
+      ],
+      "evidence": [
+        "COR-03/COR-03_local_1-confirmacion-distinta.png"
+      ],
+      "apiRequests": [],
+      "url": "http://localhost:3000/app/registro",
+      "finishedAt": "2026-12-02T23:28:45.572Z"
+    },
+    {
+      "id": "COR-01",
+      "name": "Registro con datos válidos",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:28:45.575Z",
+      "outcome": "coincide",
+      "observed": [
+        "Se mostró \"Cuenta creada correctamente. Ya puedes iniciar sesión.\" y la cuenta nueva inició sesión como \"Corredor Prueba UAT\"."
+      ],
+      "evidence": [
+        "COR-01/COR-01_local_1-cuenta-creada.png",
+        "COR-01/COR-01_local_2-primer-ingreso.png"
+      ],
+      "apiRequests": [
+        "POST /api/v1/users/register",
+        "POST /api/v1/users/login",
+        "GET /api/v1/events",
+        "GET /api/v1/categories"
+      ],
+      "url": "http://localhost:3000/app/mi-cuenta",
+      "finishedAt": "2026-12-02T23:28:47.593Z"
+    },
+    {
+      "id": "COR-15",
+      "name": "Consulta del perfil",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:28:47.596Z",
+      "outcome": "coincide",
+      "observed": [
+        "El perfil muestra el nombre y el correo de la cuenta. El correo es de solo lectura y no aparece la contraseña."
+      ],
+      "evidence": [
+        "COR-15/COR-15_local_1-perfil.png"
+      ],
+      "apiRequests": [],
+      "url": "http://localhost:3000/app/mi-perfil",
+      "finishedAt": "2026-12-02T23:28:47.997Z"
+    },
+    {
+      "id": "COR-17",
+      "name": "Edición con datos inválidos",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:28:48.001Z",
+      "outcome": "coincide",
+      "observed": [
+        "Se mostró \"El nombre debe tener entre 2 y 100 caracteres.\" y, al recargar, se conservó el nombre anterior."
+      ],
+      "evidence": [
+        "COR-17/COR-17_local_1-nombre-corto.png"
+      ],
+      "apiRequests": [
+        "GET /api/v1/users/me"
+      ],
+      "url": "http://localhost:3000/app/mi-perfil",
+      "finishedAt": "2026-12-02T23:28:48.670Z"
+    },
+    {
+      "id": "COR-16",
+      "name": "Edición del perfil",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:28:48.675Z",
+      "outcome": "coincide",
+      "observed": [
+        "Se mostró \"Perfil actualizado correctamente.\" y \"Corredor Editado UAT\" se conservó al recargar.",
+        "Después se restauró el nombre original."
+      ],
+      "evidence": [
+        "COR-16/COR-16_local_1-nombre-nuevo-tras-recargar.png"
+      ],
+      "apiRequests": [
+        "PATCH /api/v1/users/me",
+        "GET /api/v1/users/me",
+        "PATCH /api/v1/users/me",
+        "GET /api/v1/users/me"
+      ],
+      "url": "http://localhost:3000/app/mi-perfil",
+      "finishedAt": "2026-12-02T23:28:50.104Z"
+    },
+    {
+      "id": "COR-02",
+      "name": "Registro con un correo ya registrado",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:28:50.282Z",
+      "outcome": "coincide",
+      "observed": [
+        "Se mostró \"Ya existe un usuario con ese correo\" y el formulario siguió abierto."
+      ],
+      "evidence": [
+        "COR-02/COR-02_local_1-correo-repetido.png"
+      ],
+      "apiRequests": [
+        "POST /api/v1/users/register"
+      ],
+      "url": "http://localhost:3000/app/registro",
+      "finishedAt": "2026-12-02T23:28:51.282Z"
+    },
+    {
+      "id": "ACC-13",
+      "name": "Perfil sin sesión",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:28:51.287Z",
+      "outcome": "coincide",
+      "observed": [
+        "Se abrió \"Iniciar sesión\" y no se mostró ningún perfil."
+      ],
+      "evidence": [
+        "ACC-13/ACC-13_local_1-redireccion.png"
+      ],
+      "apiRequests": [],
+      "url": "http://localhost:3000/app/ingresar",
+      "finishedAt": "2026-12-02T23:28:51.508Z"
+    },
+    {
+      "id": "COR-05",
+      "name": "Contraseña incorrecta",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:28:51.512Z",
+      "outcome": "coincide",
+      "observed": [
+        "Se mostró \"Credenciales invalidas\" y no se abrió la cuenta."
+      ],
+      "evidence": [
+        "COR-05/COR-05_local_1-rechazo.png"
+      ],
+      "apiRequests": [
+        "POST /api/v1/users/login"
+      ],
+      "url": "http://localhost:3000/app/ingresar",
+      "finishedAt": "2026-12-02T23:28:53.110Z"
+    },
+    {
+      "id": "ACC-02",
+      "name": "Acceso autorizado después de iniciar sesión",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:28:53.114Z",
+      "outcome": "coincide",
+      "observed": [
+        "Después de ingresar se abrió \"Mi cuenta\" de \"Participante Demo 1\"."
+      ],
+      "evidence": [
+        "ACC-02/ACC-02_local_1-mi-cuenta.png"
+      ],
+      "apiRequests": [
+        "POST /api/v1/users/login",
+        "GET /api/v1/events",
+        "GET /api/v1/categories"
+      ],
+      "url": "http://localhost:3000/app/mi-cuenta",
+      "finishedAt": "2026-12-02T23:28:54.602Z"
+    },
+    {
+      "id": "COR-07",
+      "name": "La sesión se conserva al recargar",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:28:54.606Z",
+      "outcome": "coincide",
+      "observed": [
+        "Al recargar se mantuvo \"Participante Demo 1\" sin pedir la contraseña."
+      ],
+      "evidence": [
+        "COR-07/COR-07_local_1-tras-recargar.png"
+      ],
+      "apiRequests": [
+        "GET /api/v1/users/me",
+        "GET /api/v1/events",
+        "GET /api/v1/categories"
+      ],
+      "url": "http://localhost:3000/app/mi-cuenta",
+      "finishedAt": "2026-12-02T23:28:55.033Z"
+    },
+    {
+      "id": "COR-09",
+      "name": "Inscripción en una carrera con cupos",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:28:55.036Z",
+      "outcome": "coincide",
+      "observed": [
+        "Se mostró \"Inscripción confirmada.\", apareció \"Cancelar inscripción\" y los cupos pasaron de 100 a 99."
+      ],
+      "evidence": [
+        "COR-09/COR-09_local_1-confirmada.png",
+        "COR-09/COR-09_local_2-cupos.png"
+      ],
+      "apiRequests": [
+        "GET /api/v1/events",
+        "GET /api/v1/users/me",
+        "GET /api/v1/events",
+        "GET /api/v1/categories",
+        "GET /api/v1/events/6b10a99d3c0f1c4e49c611e8",
+        "POST /api/v1/registrations",
+        "GET /api/v1/events",
+        "GET /api/v1/users/me"
+      ],
+      "url": "http://localhost:3000/app/",
+      "finishedAt": "2026-12-02T23:28:56.023Z"
+    },
+    {
+      "id": "COR-10",
+      "name": "Rechazo de una inscripción duplicada",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:28:56.026Z",
+      "outcome": "coincide",
+      "observed": [
+        "Se mostró \"El participante ya tiene una inscripcion activa en este evento\" y los cupos siguieron en 99."
+      ],
+      "evidence": [
+        "COR-10/COR-10_local_1-duplicada.png"
+      ],
+      "apiRequests": [
+        "GET /api/v1/users/me",
+        "GET /api/v1/events",
+        "GET /api/v1/categories",
+        "POST /api/v1/registrations",
+        "GET /api/v1/events",
+        "GET /api/v1/users/me"
+      ],
+      "url": "http://localhost:3000/app/",
+      "finishedAt": "2026-12-02T23:28:56.827Z"
+    },
+    {
+      "id": "COR-11",
+      "name": "Cancelación de la inscripción propia",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:28:56.833Z",
+      "outcome": "coincide",
+      "observed": [
+        "Se mostró \"Inscripción cancelada.\", desapareció el botón y los cupos volvieron a 100."
+      ],
+      "evidence": [
+        "COR-11/COR-11_local_1-cancelada.png"
+      ],
+      "apiRequests": [
+        "GET /api/v1/users/me",
+        "GET /api/v1/events",
+        "GET /api/v1/categories",
+        "DELETE /api/v1/registrations/6b10a9b7b03824a506ddeb37",
+        "GET /api/v1/events",
+        "GET /api/v1/users/me"
+      ],
+      "url": "http://localhost:3000/app/",
+      "finishedAt": "2026-12-02T23:28:57.654Z"
+    },
+    {
+      "id": "EXP-01",
+      "name": "Cancelar la inscripción desde una sesión nueva",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:28:57.658Z",
+      "outcome": "no coincide",
+      "observed": [
+        "Con una inscripción activa hecha en otra sesión, \"Cancelar inscripción\" no aparece."
+      ],
+      "evidence": [
+        "EXP-01/EXP-01_local_1-mi-cuenta.png",
+        "EXP-01/EXP-01_local_2-diferencia.png"
+      ],
+      "apiRequests": [
+        "GET /api/v1/users/me",
+        "GET /api/v1/events",
+        "GET /api/v1/categories"
+      ],
+      "error": "El corredor no puede cancelar desde la pantalla una inscripción hecha en otra sesión",
+      "url": "http://localhost:3000/app/mi-cuenta",
+      "finishedAt": "2026-12-02T23:28:58.147Z"
+    },
+    {
+      "id": "EXP-02",
+      "name": "Un corredor modifica una categoría ajena (API)",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:28:58.150Z",
+      "outcome": "no coincide",
+      "observed": [
+        "La cuenta de corredor intentó desactivar una categoría creada por el organizador y la API respondió 200."
+      ],
+      "evidence": [
+        "EXP-02/EXP-02_local_1-sesion-del-corredor.png",
+        "EXP-02/EXP-02_local_2-diferencia.png"
+      ],
+      "apiRequests": [],
+      "error": "La API respondió 200 en lugar de 403",
+      "url": "http://localhost:3000/app/mi-cuenta",
+      "finishedAt": "2026-12-02T23:28:58.755Z"
+    },
+    {
+      "id": "COR-12",
+      "name": "Carrera sin cupos",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:28:58.760Z",
+      "outcome": "coincide",
+      "observed": [
+        "La carrera muestra 0 cupos, no ofrece \"Inscribirme\" y no aparece en la lista de \"Mi cuenta\"."
+      ],
+      "evidence": [
+        "COR-12/COR-12_local_1-catalogo.png",
+        "COR-12/COR-12_local_2-lista.png"
+      ],
+      "apiRequests": [
+        "GET /api/v1/events",
+        "GET /api/v1/users/me",
+        "GET /api/v1/users/me",
+        "GET /api/v1/events",
+        "GET /api/v1/categories"
+      ],
+      "url": "http://localhost:3000/app/mi-cuenta",
+      "finishedAt": "2026-12-02T23:28:59.768Z"
+    },
+    {
+      "id": "ACC-03",
+      "name": "Cierre de sesión",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:28:59.772Z",
+      "outcome": "coincide",
+      "observed": [
+        "Al salir y al abrir la dirección directamente se mostró \"Iniciar sesión\"."
+      ],
+      "evidence": [
+        "ACC-03/ACC-03_local_1-sin-sesion.png"
+      ],
+      "apiRequests": [
+        "GET /api/v1/users/me",
+        "GET /api/v1/events",
+        "GET /api/v1/categories"
+      ],
+      "url": "http://localhost:3000/app/ingresar",
+      "finishedAt": "2026-12-02T23:29:00.162Z"
+    },
+    {
+      "id": "COR-04",
+      "name": "Inicio de sesión del corredor",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:29:00.167Z",
+      "outcome": "coincide",
+      "observed": [
+        "Se abrió \"Mi cuenta\" de \"Participante Demo 1\". Menú: Carreras, Mi cuenta, Mi perfil, Cerrar sesión."
+      ],
+      "evidence": [
+        "COR-04/COR-04_local_1-mi-cuenta.png"
+      ],
+      "apiRequests": [
+        "POST /api/v1/users/login",
+        "GET /api/v1/events",
+        "GET /api/v1/categories"
+      ],
+      "url": "http://localhost:3000/app/mi-cuenta",
+      "finishedAt": "2026-12-02T23:29:01.151Z"
+    },
+    {
+      "id": "ACC-04",
+      "name": "Botón Atrás después de cerrar sesión",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:29:01.155Z",
+      "outcome": "no coincide",
+      "observed": [
+        "Después de salir y pulsar Atrás, el menú muestra: Carreras, Mi cuenta, Mi perfil, Cerrar sesión.",
+        "Al abrir \"Mi cuenta\" se ve el nombre \"Participante Demo 1\"."
+      ],
+      "evidence": [
+        "ACC-04/ACC-04_local_1-tras-atras.png",
+        "ACC-04/ACC-04_local_2-mi-cuenta-tras-atras.png",
+        "ACC-04/ACC-04_local_3-diferencia.png"
+      ],
+      "apiRequests": [
+        "GET /api/v1/events",
+        "GET /api/v1/users/me",
+        "GET /api/v1/users/me",
+        "GET /api/v1/events",
+        "GET /api/v1/categories",
+        "GET /api/v1/events",
+        "GET /api/v1/categories"
+      ],
+      "error": "Reapareció la sesión anterior",
+      "url": "http://localhost:3000/app/mi-cuenta",
+      "finishedAt": "2026-12-02T23:29:04.881Z"
+    },
+    {
+      "id": "ACC-05",
+      "name": "Sesión vencida",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:29:05.013Z",
+      "outcome": "coincide",
+      "observed": [
+        "Con un token vencido se abrió \"Iniciar sesión\" y no se mostraron datos. No se esperó la hora real."
+      ],
+      "evidence": [
+        "ACC-05/ACC-05_local_1-sesion-vencida.png"
+      ],
+      "apiRequests": [
+        "GET /api/v1/users/me"
+      ],
+      "url": "http://localhost:3000/app/ingresar",
+      "finishedAt": "2026-12-02T23:29:05.722Z"
+    },
+    {
+      "id": "ORG-01",
+      "name": "Inicio de sesión del organizador",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:29:05.725Z",
+      "outcome": "coincide",
+      "observed": [
+        "Se abrió \"Mi cuenta\" de \"Kevin Organizador Demo\". Menú: Carreras, Mi cuenta, Mi perfil, Cerrar sesión."
+      ],
+      "evidence": [
+        "ORG-01/ORG-01_local_1-mi-cuenta.png"
+      ],
+      "apiRequests": [
+        "GET /api/v1/events",
+        "GET /api/v1/events",
+        "POST /api/v1/users/login",
+        "GET /api/v1/events",
+        "GET /api/v1/categories"
+      ],
+      "url": "http://localhost:3000/app/mi-cuenta",
+      "finishedAt": "2026-12-02T23:29:07.065Z"
+    },
+    {
+      "id": "ORG-11",
+      "name": "Consulta de resultados publicados",
+      "target": "local",
+      "base": "http://localhost:3000/app",
+      "startedAt": "2026-12-02T23:29:07.069Z",
+      "outcome": "coincide",
+      "observed": [
+        "Filas observadas: 1 | Participante Demo 1 | 1.200,000; 1 | Participante Demo 2 | 1.200,000; 3 | Participante Demo 3 | 1.320,000."
+      ],
+      "evidence": [
+        "ORG-11/ORG-11_local_1-clasificacion.png"
+      ],
+      "apiRequests": [
+        "GET /api/v1/events",
+        "GET /api/v1/users/me",
+        "GET /api/v1/events/6b10a99d3c0f1c4e49c611ea/ranking"
+      ],
+      "url": "http://localhost:3000/app/clasificacion/6b10a99d3c0f1c4e49c611ea",
+      "finishedAt": "2026-12-02T23:29:07.404Z"
+    }
+  ]
+}

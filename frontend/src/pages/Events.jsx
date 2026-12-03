@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, errorMessage } from '../api/axiosClient'
+import { canAccess, PROTECTED_ROUTES } from '../routes/access'
+import { useAuth } from '../store/useAuth'
 
 const dateFormat = new Intl.DateTimeFormat('es-CO', { dateStyle: 'long', timeZone: 'America/Bogota' })
 
 export default function Events() {
+  const { user } = useAuth()
+  // RACE-71: no ofrecer la inscripción a un rol que no puede abrir esa página.
+  const canJoin = !user || canAccess(user, PROTECTED_ROUTES['/mi-cuenta'])
   const [events, setEvents] = useState(null)
   const [page, setPage] = useState(1)
   const [attempt, setAttempt] = useState(0)
@@ -38,7 +43,7 @@ export default function Events() {
         <p>{Math.max(0, event.capacity - event.registeredCount)} cupos disponibles</p>
         <div className="actions">
           <Link to={`/clasificacion/${event._id}`}>Ver clasificación</Link>
-          {open && <Link className="button" to={`/mi-cuenta?evento=${event._id}`}>Inscribirme</Link>}
+          {open && canJoin && <Link className="button" to={`/mi-cuenta?evento=${event._id}`}>Inscribirme</Link>}
         </div>
       </article>
     })}</div>
