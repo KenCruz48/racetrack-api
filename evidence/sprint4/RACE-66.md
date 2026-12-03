@@ -121,6 +121,7 @@ Las operaciones de organizador ahora exigen el rol, así que los dobles de prueb
 | `jest-suite/integration/alexis-integration.spec.cjs` | Alexis | `mockUser('organizador')` en las pruebas 1 y 10 |
 | `qa/fixture.js` | Vanessa (QA) | El propietario del evento de QA recibe `organizador` mediante `User.updateOne`, **solo en su BD aislada**. Selenium usa la cuenta corredora y no cambia. |
 | `scripts/demo.js` | Kevin | Las cuentas de demostración con `role: 'organizador'` lo reciben en su BD de demo |
+| `scripts/verify-kevin-atlas.js` | Kevin | El propietario del evento de prueba se inserta con `role: 'organizador'` y el segundo usuario con `corredor` (solo BD `racetrack_qa_*`). Lo detectó la etapa *integration* de `qa:acceptance` en CI: el propietario sin rol recibía 403 en `/participants` |
 
 ## Impacto en usuarios existentes y asignación autorizada del rol
 
@@ -170,6 +171,7 @@ Frontend (Vitest + Testing Library): menús de visitante, corredor y organizador
 | `npm run demo:local` + `demo:verify-local` (demo de Kevin) | passed (organizador y participante) |
 | `node scripts/verify-profile-local.js` (RACE-64) | passed |
 | Captura Selenium RACE-66 | passed, 17 capturas, 22 comprobaciones de diseño |
+| Etapa *integration* de `qa:acceptance` (`verify-ranking-atlas.js` + `verify-kevin-atlas.js` con MongoDB en memoria, BD `racetrack_qa_acceptance`) | passed tras el ajuste del fixture; la suite completa (Postman, Selenium, JMeter) se ejecuta en CI |
 
 Static Site local (build con `VITE_BASE_PATH=/` servido con `vite preview` en `:4173`, API en `:3200`):
 
