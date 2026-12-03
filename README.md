@@ -10,6 +10,8 @@
 - [Manual técnico, ambientes y configuración](docs/sprint4/MANUAL_TECNICO.md).
 - [Release, smoke y rollback](docs/sprint4/RELEASE_Y_ROLLBACK.md).
 - [Notas del candidato v1.0.0](docs/sprint4/RELEASE_NOTES.md).
+- [Guía operativa de infraestructura y liberación (Kevin)](docs/sprint4/GUIA_OPERATIVA_KEVIN.md).
+- [Presentación de Kevin (RACE-78)](docs/sprint4/PRESENTACION_KEVIN.md) y [evidencia](docs/sprint4/evidencia/).
 
 El avance de infraestructura no sustituye los criterios funcionales y la evidencia
 final asignados a Alexis y Vanessa en RACE-64–RACE-77.
