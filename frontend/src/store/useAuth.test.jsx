@@ -421,3 +421,228 @@ describe('RACE-59 - Interceptor de respuestas HTTP', () => {
       .toBe('jwt-sesion-nueva')
   })
 })
+
+// RACE-64: actualizacion del perfil mediante Context API.
+
+describe('RACE-64 - updateProfile en Context API', () => {
+  beforeEach(() => {
+    sessionStorage.clear()
+  })
+
+  afterEach(() => {
+    cleanup()
+    vi.restoreAllMocks()
+    sessionStorage.clear()
+  })
+
+  async function authenticated() {
+    vi.spyOn(api, 'post').mockResolvedValue({
+      data: { data: { token: 'jwt-de-prueba', user: mockUser } },
+    })
+
+    const view = renderHook(() => useAuth(), { wrapper: AuthProvider })
+
+    await act(async () => {
+      await view.result.current.login({})
+    })
+
+    return view
+  }
+
+  // PRUEBA 13: Actualizar el usuario global.
+  it('envia solo el nombre y actualiza el usuario global', async () => {
+    const { result } = await authenticated()
+
+    const patch = vi.spyOn(api, 'patch').mockResolvedValue({
+      data: { data: { user: { ...mockUser, name: 'Nombre Editado' } } },
+    })
+
+    await act(async () => {
+      await result.current.updateProfile({
+        name: 'Nombre Editado',
+        role: 'organizador',
+        passwordHash: 'no-autorizado',
+      })
+    })
+
+    expect(patch).toHaveBeenCalledWith('/users/me', { name: 'Nombre Editado' })
+    expect(result.current.user.name).toBe('Nombre Editado')
+    expect(result.current.user.id).toBe(mockUser.id)
+  })
+
+  // PRUEBA 14: Propagar errores sin alterar la sesion.
+  it('propaga errores de validacion sin modificar la sesion', async () => {
+    const { result } = await authenticated()
+
+    vi.spyOn(api, 'patch').mockRejectedValue({
+      response: { status: 400 },
+    })
+
+    await act(async () => {
+      await expect(
+        result.current.updateProfile({ name: 'A' })
+      ).rejects.toEqual({ response: { status: 400 } })
+    })
+
+    expect(result.current.user).toEqual(mockUser)
+    expect(sessionStorage.getItem(sessionKey)).toBe('jwt-de-prueba')
+  })
+
+  // PRUEBA 15: Ignorar respuestas despues del logout.
+  it('ignora una actualizacion tardia despues del logout', async () => {
+    const { result } = await authenticated()
+    const pending = deferred()
+
+    vi.spyOn(api, 'patch').mockReturnValue(pending.promise)
+
+    let update
+
+    act(() => {
+      update = result.current.updateProfile({ name: 'Nombre Tardio' })
+    })
+
+    act(() => {
+      result.current.logout()
+    })
+
+    await act(async () => {
+      pending.resolve({
+        data: { data: { user: { ...mockUser, name: 'Nombre Tardio' } } },
+      })
+
+      expect(await update).toBeNull()
+    })
+
+    expect(result.current.user).toBeNull()
+  })
+})
+
+// RACE-65: carga del avatar mediante Context API.
+
+describe('RACE-65 - updateAvatar en Context API', () => {
+  const avatarUrl = 'https://res.cloudinary.com/racetrack-prueba/image/upload/v1/racetrack/avatars/u/a.webp'
+
+  beforeEach(() => {
+    sessionStorage.clear()
+  })
+
+  afterEach(() => {
+    cleanup()
+    vi.restoreAllMocks()
+    sessionStorage.clear()
+  })
+
+  async function authenticated() {
+    vi.spyOn(api, 'post').mockResolvedValue({
+      data: { data: { token: 'jwt-de-prueba', user: { ...mockUser, avatar: null } } },
+    })
+
+    const view = renderHook(() => useAuth(), { wrapper: AuthProvider })
+
+    await act(async () => {
+      await view.result.current.login({})
+    })
+
+    return view
+  }
+
+  // PRUEBA 16: Enviar FormData y actualizar el estado global.
+  it('envia el archivo como FormData y actualiza el avatar global', async () => {
+    const { result } = await authenticated()
+    const file = new File(['imagen'], 'yo.png', { type: 'image/png' })
+
+    const patch = vi.spyOn(api, 'patch').mockResolvedValue({
+      data: { data: { user: { ...mockUser, avatar: { url: avatarUrl } } } },
+    })
+
+    await act(async () => {
+      await result.current.updateAvatar(file)
+    })
+
+    const [url, body, config] = patch.mock.calls[0]
+    expect(url).toBe('/users/me/avatar')
+    expect(body).toBeInstanceOf(FormData)
+    expect(body.get('avatar')).toBe(file)
+    // Sin Content-Type manual: el navegador genera el boundary.
+    expect(config).toBeUndefined()
+    expect(result.current.user.avatar).toEqual({ url: avatarUrl })
+    expect(result.current.user.name).toBe(mockUser.name)
+    expect(sessionStorage.getItem(sessionKey)).toBe('jwt-de-prueba')
+  })
+
+  // PRUEBA 17: Errores sin alterar la sesion.
+  it('propaga el rechazo sin modificar el usuario ni la sesion', async () => {
+    const { result } = await authenticated()
+
+    vi.spyOn(api, 'patch').mockRejectedValue({ response: { status: 413 } })
+
+    await act(async () => {
+      await expect(
+        result.current.updateAvatar(new File(['x'], 'x.png', { type: 'image/png' }))
+      ).rejects.toEqual({ response: { status: 413 } })
+    })
+
+    expect(result.current.user.avatar).toBeNull()
+    expect(sessionStorage.getItem(sessionKey)).toBe('jwt-de-prueba')
+  })
+
+  // PRUEBA 18: Respuesta tardia despues del logout.
+  it('ignora una carga que termina despues del logout', async () => {
+    const { result } = await authenticated()
+    const pending = deferred()
+
+    vi.spyOn(api, 'patch').mockReturnValue(pending.promise)
+
+    let update
+
+    act(() => {
+      update = result.current.updateAvatar(new File(['x'], 'x.png', { type: 'image/png' }))
+    })
+
+    act(() => {
+      result.current.logout()
+    })
+
+    await act(async () => {
+      pending.resolve({
+        data: { data: { user: { ...mockUser, avatar: { url: avatarUrl } } } },
+      })
+
+      expect(await update).toBeNull()
+    })
+
+    expect(result.current.user).toBeNull()
+    expect(sessionStorage.getItem(sessionKey)).toBeNull()
+  })
+
+  // PRUEBA 19: Respuesta tardia de otra sesion.
+  it('no aplica el avatar de una sesion anterior a la sesion nueva', async () => {
+    const { result } = await authenticated()
+    const pending = deferred()
+
+    vi.spyOn(api, 'patch').mockReturnValue(pending.promise)
+
+    let update
+
+    act(() => {
+      update = result.current.updateAvatar(new File(['x'], 'x.png', { type: 'image/png' }))
+    })
+
+    const other = { id: 'usuario-2', name: 'Otra Persona', email: 'otra@racetrack.demo.invalid', avatar: null }
+    api.post.mockResolvedValue({ data: { data: { token: 'jwt-otra-sesion', user: other } } })
+
+    await act(async () => {
+      await result.current.login({})
+    })
+
+    await act(async () => {
+      pending.resolve({
+        data: { data: { user: { ...mockUser, avatar: { url: avatarUrl } } } },
+      })
+
+      expect(await update).toBeNull()
+    })
+
+    expect(result.current.user).toEqual(other)
+  })
+})

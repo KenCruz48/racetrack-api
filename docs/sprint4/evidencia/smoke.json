@@ -1,0 +1,66 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-03T00:15:29.602Z",
+  "scope": "Smoke HTTP de lectura; no sustituye UAT ni login autenticado/E2E",
+  "api": "https://racetrack-api-e832.onrender.com",
+  "frontend": "https://racetrack-web.onrender.com",
+  "checks": [
+    {
+      "url": "https://racetrack-api-e832.onrender.com/health",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "url": "https://racetrack-api-e832.onrender.com/ready",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "url": "https://racetrack-api-e832.onrender.com/api/v1/events",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "url": "https://racetrack-api-e832.onrender.com/api/v1/categories",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "url": "https://racetrack-api-e832.onrender.com/api/v1/users/me",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "url": "https://racetrack-web.onrender.com/",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "url": "https://racetrack-web.onrender.com/assets/index-kmkT5K9O.js",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "url": "https://racetrack-web.onrender.com/assets/index-C4qet2Ud.css",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "url": "https://racetrack-web.onrender.com/ingresar",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "check": "CORS del frontend separado",
+      "status": 204,
+      "passed": true
+    }
+  ]
+}

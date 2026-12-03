@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/userModel');
+const { publicUser } = require('../utils/publicUser');
 
 function authError() {
   return Object.assign(new Error('Credenciales invalidas'), { status: 401 });
@@ -24,7 +25,7 @@ async function login(credentials) {
     algorithm: 'HS256', subject: String(user._id), expiresIn: process.env.JWT_EXPIRES_IN || '1h',
     issuer: 'racetrack-api', audience: 'racetrack-client',
   });
-  return { token, user: { id: user._id, name: user.name, email: user.email } };
+  return { token, user: publicUser(user) };
 }
 
 async function authenticate(token) {
@@ -36,7 +37,7 @@ async function authenticate(token) {
   } catch { throw authError(); }
   const user = await User.findById(payload.sub);
   if (!user || !user.active) throw authError();
-  return { id: String(user._id), name: user.name, email: user.email };
+  return publicUser(user);
 }
 
 module.exports = { login, authenticate };
