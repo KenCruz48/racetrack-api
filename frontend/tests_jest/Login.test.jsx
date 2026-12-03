@@ -149,4 +149,23 @@ describe('RACE-73 - Login', () => {
     expect(screen.queryByLabelText('Contraseña')).not.toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: 'Área privada' })).toBeInTheDocument()
   })
+  test('avisa que la sesión venció y enlaza el error con los campos', async () => {
+    sessionStorage.setItem(sessionKey, 'jwt-vencido')
+    jest.spyOn(api, 'get').mockRejectedValue({ response: { status: 401 } })
+    jest.spyOn(api, 'post').mockRejectedValue({ response: { status: 401, data: { message: 'Credenciales inválidas' } } })
+    renderLogin()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Tu sesión expiró o ya no es válida.')
+
+    submit()
+    expect(await screen.findByText('Credenciales inválidas')).toBeInTheDocument()
+    expect(screen.getByLabelText('Contraseña')).toHaveAccessibleDescription('Credenciales inválidas')
+  })
+
+  test.each(['https://ajeno.example.com', '//ajeno.example.com', '/organizacion', '/ruta-inexistente'])(
+    'tras ingresar, un corredor no es enviado a %s', async from => {
+      jest.spyOn(api, 'post').mockResolvedValue(session)
+      renderLogin({ from })
+      submit()
+      expect(await screen.findByTestId('location')).toHaveTextContent(/^\/mi-cuenta$/)
+    })
 })

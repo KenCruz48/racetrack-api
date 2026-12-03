@@ -4,8 +4,6 @@ import { api, sessionKey } from '../src/api/axiosClient'
 import ProtectedRoute from '../src/components/ProtectedRoute'
 import { AuthProvider } from '../src/store/useAuth'
 
-// Los permisos por rol se agregarán cuando existan RACE-66 y RACE-68.
-
 const validSession = { data: { data: { user: { id: 'usuario-1', name: 'Corredor' } } } }
 
 function PublicPage() {
@@ -19,6 +17,9 @@ function visit(url = '/mi-cuenta') {
     <Route element={<ProtectedRoute />}>
       <Route path="/mi-cuenta" element={<h1>Área privada</h1>} />
       <Route path="/mi-perfil" element={<h1>Perfil privado</h1>} />
+    </Route>
+    <Route element={<ProtectedRoute roles={['organizador']} />}>
+      <Route path="/organizacion" element={<h1>Panel privado</h1>} />
     </Route>
   </Routes></AuthProvider></MemoryRouter>)
 }
@@ -96,5 +97,33 @@ describe('RACE-73 - ProtectedRoute: sesión', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Validando sesión…')
     expect(await screen.findByRole('heading', { name: 'Área privada' })).toBeInTheDocument()
     expect(get).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('RACE-73 - ProtectedRoute: roles (RACE-66)', () => {
+  const openAs = role => {
+    sessionStorage.setItem(sessionKey, 'jwt-de-prueba')
+    jest.spyOn(api, 'get').mockResolvedValue({ data: { data: { user: { id: 'usuario-1', name: 'Cuenta', role } } } })
+    visit('/organizacion')
+  }
+
+  test('abre la ruta al rol autorizado', async () => {
+    openAs('organizador')
+    expect(await screen.findByRole('heading', { name: 'Panel privado' })).toBeInTheDocument()
+  })
+
+  // Una cuenta antigua sin rol, o con uno desconocido, nunca recibe permisos de organizador.
+  test.each(['corredor', undefined, 'administrador'])('con el rol %s avisa y conserva la sesión', async role => {
+    openAs(role)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Tu cuenta no tiene permisos')
+    expect(screen.queryByRole('heading', { name: 'Panel privado' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ir a mi inicio' })).toHaveAttribute('href', '/mi-cuenta')
+    expect(sessionStorage.getItem(sessionKey)).toBe('jwt-de-prueba')
+  })
+
+  test('sin sesión pide ingresar antes de comprobar el rol', () => {
+    visit('/organizacion')
+    expect(publicPage()).toBeInTheDocument()
+    expect(screen.getByTestId('from')).toHaveTextContent('/organizacion')
   })
 })
