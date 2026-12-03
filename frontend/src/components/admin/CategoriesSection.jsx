@@ -37,7 +37,7 @@ export default function CategoriesSection({ resource }) {
   return (
     <section className="panel admin-section" aria-labelledby="categories-title">
       <div className="section-head">
-        <h2 id="categories-title" className="section-title">Categorías</h2>
+        <h2 id="categories-title" className="section-title" tabIndex={-1}>Categorías</h2>
         <button type="button" id="category-create" onClick={() => open({ type: 'create' })}>Nueva categoría</button>
       </div>
       <p className="hint">Compartidas por todas las carreras. Los corredores solo pueden elegir categorías activas.</p>

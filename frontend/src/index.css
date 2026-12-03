@@ -112,3 +112,12 @@ button.danger-text { color: #8a2c1b; border-color: #c98f81; }
   .time-fields { grid-template-columns: 1fr; }
   .modal-actions { flex-direction: column-reverse; align-items: stretch; }
 }
+/* RACE-68: administración de usuarios y roles */
+.admin-nav { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-size: .95rem; }
+.admin-section:target, .admin-section [tabindex="-1"]:focus { scroll-margin-top: 1rem; }
+.user-cell { display: flex; align-items: center; gap: .6rem; min-width: 10rem; }
+.user-cell > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.email-cell { overflow-wrap: anywhere; min-width: 10rem; }
+.role-organizador { color: #10335a; background: #e6eef8; border-color: #b4c7e0; }
+.role-corredor { color: #164934; background: #e6efe8; border-color: #b9cfbf; }
+#admin-users td { vertical-align: middle; }
