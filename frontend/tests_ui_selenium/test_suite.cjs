@@ -3,6 +3,8 @@ const { Builder } = require('selenium-webdriver');
 const chrome = require('selenium-webdriver/chrome');
 const DashboardPage = require('./pages/DashboardPage.cjs');
 const LoginPage = require('./pages/LoginPage.cjs');
+const ProfilePage = require('./pages/ProfilePage.cjs');
+const RegisterPage = require('./pages/RegisterPage.cjs');
 const CatalogPage = require('./support/catalog.cjs');
 const Report = require('./support/report.cjs');
 const { checkDemoServer, loadConfig, outputFolder } = require('./support/config.cjs');
@@ -24,6 +26,8 @@ function buildSuite(driver, config, report) {
   const login = new LoginPage(driver);
   const dashboard = new DashboardPage(driver);
   const catalog = new CatalogPage(driver);
+  const profile = new ProfilePage(driver);
+  const register = new RegisterPage(driver);
   const run = { capacity: null, eventId: null, registrationId: null };
 
   const token = () => driver.executeScript("return sessionStorage.getItem('racetrack.jwt')");
@@ -113,6 +117,25 @@ function buildSuite(driver, config, report) {
       await login.waitForError('credentials');
       assert.equal(await token(), null);
     } },
+    { id: 'perfil-sin-sesion', name: 'El perfil sin sesión redirige al inicio de sesión.', run: async () => {
+      await driver.get(`${base}/mi-perfil`);
+      await login.waitForRedirect();
+      assert.equal(await token(), null);
+    } },
+    // Crea una cuenta que la API no permite borrar: solo se ejecuta en la base desechable.
+    { id: 'registro', localOnly: true, name: 'El registro exige confirmar la contraseña y luego crea la cuenta.', run: async () => {
+      const account = {
+        name: 'Registro de QA', email: `registro-${Date.now()}@racetrack.demo.invalid`,
+        password: 'clave-ficticia-de-qa', confirmation: 'otra-clave-de-qa',
+      };
+      await register.open(base);
+      await register.submit(account);
+      await dashboard.waitForText('alert', 'Las contraseñas no coinciden.');
+      await register.submit({ ...account, confirmation: account.password });
+      await login.waitForRedirect();
+      await dashboard.waitForText('status', 'Cuenta creada correctamente.');
+      assert.equal(await token(), null);
+    } },
     { id: 'credenciales', historical: 2, name: 'Ruta privada redirige y credenciales inválidas son rechazadas.', run: async () => {
       await driver.get(`${base}/mi-cuenta`);
       await login.waitForRedirect();
@@ -133,6 +156,38 @@ function buildSuite(driver, config, report) {
       const name = await dashboard.waitForAccount();
       await driver.navigate().refresh();
       assert.equal(await dashboard.waitForAccount(), name);
+    } },
+    { id: 'perfil', needs: 'sesion', localOnly: true, name: 'El nombre del perfil se edita, persiste al recargar y se restaura.', run: async () => {
+      await profile.open(base);
+      const original = await profile.value('name');
+      assert.equal(await profile.value('email'), email);
+      const edited = 'Perfil editado por QA';
+      try {
+        await profile.saveName(edited);
+        await dashboard.waitForText('status', 'Perfil actualizado correctamente.');
+        await profile.open(base);
+        assert.equal(await profile.value('name'), edited);
+      } finally {
+        await profile.open(base);
+        if (await profile.value('name') !== original) {
+          await profile.saveName(original);
+          await dashboard.waitForText('status', 'Perfil actualizado correctamente.');
+        }
+      }
+      await profile.open(base);
+      assert.equal(await profile.value('name'), original);
+      return { screenshot: 'selenium-perfil' };
+    } },
+    // La carga real depende de Cloudinary; aquí se comprueba el rechazo previo.
+    { id: 'avatar-invalido', needs: 'sesion', name: 'El perfil rechaza un archivo que no es imagen sin enviarlo.', run: async () => {
+      await profile.open(base);
+      assert.equal(await profile.canSaveAvatar(), false);
+      await profile.chooseAvatar(__filename);
+      assert.match(await profile.avatarError(), /Formato no permitido/);
+      assert.equal(await profile.canSaveAvatar(), false);
+      const requests = await driver.executeScript(
+        "return performance.getEntriesByType('resource').filter(r => r.name.endsWith('/users/me/avatar')).length");
+      assert.equal(requests, 0, 'Se envió un archivo no permitido.');
     } },
     { id: 'inscripcion', historical: 4, needs: 'sesion', name: 'Inscripción y rechazo del duplicado.', run: async () => {
       assert.notEqual(run.capacity, null, 'No se conoce el cupo inicial.');

@@ -52,7 +52,7 @@ class Report {
     // El correo y el nombre de la cuenta no deben quedar legibles. Se usa la
     // propiedad style porque la CSP de la aplicación bloquea etiquetas <style>.
     await driver.executeScript(`
-      for (const id of ['email', 'password', 'account-name']) {
+      for (const id of ['email', 'password', 'account-name', 'profile-name', 'profile-email', 'register-name', 'register-email']) {
         const element = document.getElementById(id);
         if (element) element.style.filter = 'blur(8px)';
       }`);
