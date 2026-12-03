@@ -36,6 +36,9 @@ function loadConfig(env = process.env) {
   return {
     ...validateTarget(env.FRONTEND_E2E_URL || 'http://localhost:3000/app', env.E2E_ALLOW_HOST),
     email, password, event, category,
+    // Opcionales: sin una cuenta de organizador, sus casos se informan como omitidos.
+    organizerEmail: env.E2E_ORGANIZER_EMAIL,
+    organizerPassword: env.E2E_ORGANIZER_PASSWORD,
     rankingEvent: env.E2E_RANKING_EVENT || 'Encuentro universitario 5K · Resultados',
   };
 }

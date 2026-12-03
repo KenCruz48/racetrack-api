@@ -6,6 +6,7 @@ const LoginPage = require('./pages/LoginPage.cjs');
 const ProfilePage = require('./pages/ProfilePage.cjs');
 const RegisterPage = require('./pages/RegisterPage.cjs');
 const CatalogPage = require('./support/catalog.cjs');
+const buildRoleCases = require('./cases/roles.cjs');
 const Report = require('./support/report.cjs');
 const { checkDemoServer, loadConfig, outputFolder } = require('./support/config.cjs');
 const { interceptLogin, setOffline } = require('./support/network.cjs');
@@ -225,6 +226,7 @@ function buildSuite(driver, config, report) {
       }
     } },
   ];
+  const roleCases = buildRoleCases({ driver, config, login, dashboard, profile, catalog, token });
 
   // Deshace lo que esta ejecución haya dejado activo y comprueba el cupo.
   async function cleanup() {
@@ -248,17 +250,19 @@ function buildSuite(driver, config, report) {
     return result;
   }
 
-  return { cases, cleanup };
+  return { cases, roleCases, cleanup };
 }
 
 async function runCases(driver, config, report) {
-  const { cases, cleanup } = buildSuite(driver, config, report);
+  const { cases, roleCases, cleanup } = buildSuite(driver, config, report);
   const passed = new Set();
-  for (const { id, name, historical, needs, localOnly, run } of cases) {
+  const runCase = async ({ id, name, historical, needs, localOnly, needsOrganizer, run }) => {
     const result = { id, name, ...(historical && { historical }), status: 'passed' };
     const started = Date.now();
     if (needs && !passed.has(needs)) Object.assign(result, { status: 'skipped', reason: `Depende de "${needs}".` });
-    else if (localOnly && !config.local) Object.assign(result, { status: 'skipped', reason: 'Solo se simula en local.' });
+    else if (needsOrganizer && !(config.organizerEmail && config.organizerPassword)) {
+      Object.assign(result, { status: 'skipped', reason: 'Falta una cuenta de organizador (E2E_ORGANIZER_EMAIL y E2E_ORGANIZER_PASSWORD).' });
+    } else if (localOnly && !config.local) Object.assign(result, { status: 'skipped', reason: 'Solo se ejecuta en local.' });
     else {
       try {
         const { screenshot } = await run() || {};
@@ -273,14 +277,18 @@ async function runCases(driver, config, report) {
     }
     await report.add(result);
     console.log(`${{ passed: 'OK     ', failed: 'FALLO  ', skipped: 'OMITIDO' }[result.status]} ${name}${result.error ? `\n        ${result.error}` : ''}`);
-  }
+  };
+
+  for (const item of cases) await runCase(item);
+  // La limpieza necesita la sesión del corredor: va antes de los casos que la cambian.
   try { report.data.cleanup = await cleanup(); }
   catch (error) { report.data.cleanup = { status: 'failed', error: report.redact(error.message) }; }
+  for (const item of roleCases) await runCase(item);
 }
 
 async function main() {
   const report = new Report(outputFolder(process.env.E2E_REPORT_FOLDER));
-  report.secrets = [process.env.E2E_PASSWORD, process.env.E2E_EMAIL].filter(Boolean);
+  report.secrets = ['E2E_PASSWORD', 'E2E_EMAIL', 'E2E_ORGANIZER_PASSWORD', 'E2E_ORGANIZER_EMAIL'].map(name => process.env[name]).filter(Boolean);
   await report.start();
   let driver;
   try {
