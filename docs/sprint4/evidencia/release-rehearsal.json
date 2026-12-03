@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-03T00:00:35.709Z",
+  "scope": "Ensayo local aislado con dos procesos de la API y un proxy de prueba; no es un despliegue ni un incidente de Render",
+  "simulated": true,
+  "detectedAt": "2026-12-03T00:00:35.689Z",
+  "recoveredAt": "2026-12-03T00:00:35.709Z",
+  "recoveryMilliseconds": 20,
+  "mttrProduction": null,
+  "checks": [
+    {
+      "check": "Candidata sin MongoDB rechazada; versión estable conserva tráfico",
+      "passed": true
+    },
+    {
+      "check": "Promoción solo después de readiness 200",
+      "passed": true
+    },
+    {
+      "check": "Fallo simulado detectado, reversión a estable y smoke posterior 200",
+      "passed": true
+    }
+  ]
+}

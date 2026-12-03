@@ -1,0 +1,46 @@
+{
+  "status": "passed",
+  "operation": "restore-check",
+  "checkedAt": "2026-12-02T15:43:15.206Z",
+  "sourceDatabase": "racetrack_demo_render",
+  "targetDatabase": "racetrack_qa_render",
+  "scope": "Restauración aislada con prefijo aleatorio; sin sobrescribir colecciones existentes",
+  "cleaned": true,
+  "checks": [
+    {
+      "collection": "users",
+      "count": 4,
+      "indexes": 2,
+      "sha256": "c1d4338335e80c2a0e1855c5a47a1671f342f24aa527ecbef32df816f61398d0",
+      "passed": true
+    },
+    {
+      "collection": "categories",
+      "count": 1,
+      "indexes": 2,
+      "sha256": "7f7f71a0b8a6a545be6cd2c9bc2b2fb43c649c9f6c85ea491c8588007b2e2d04",
+      "passed": true
+    },
+    {
+      "collection": "events",
+      "count": 2,
+      "indexes": 2,
+      "sha256": "1604a6675fbbe1a8f3a16f71f2f7e67c05506f06c4b90c0d8183cb7d8f12696e",
+      "passed": true
+    },
+    {
+      "collection": "registrations",
+      "count": 4,
+      "indexes": 3,
+      "sha256": "36d367245a79b0d5897d9150178dc772cb6791688b9923387f00759635af2669",
+      "passed": true
+    },
+    {
+      "collection": "results",
+      "count": 3,
+      "indexes": 3,
+      "sha256": "1b0968249f1110bf86ea23115098bb5c4fd1c729c1a8aaa709349a780a093426",
+      "passed": true
+    }
+  ]
+}
