@@ -10,6 +10,7 @@
 - [Manual técnico, ambientes y configuración](docs/sprint4/MANUAL_TECNICO.md).
 - [Release, smoke y rollback](docs/sprint4/RELEASE_Y_ROLLBACK.md).
 - [Notas del candidato v1.0.0](docs/sprint4/RELEASE_NOTES.md).
+- [Manual de usuario](docs/sprint4/MANUAL_DE_USUARIO.md).
 - [Guía operativa de infraestructura y liberación (Kevin)](docs/sprint4/GUIA_OPERATIVA_KEVIN.md).
 - [Presentación de Kevin (RACE-78)](docs/sprint4/PRESENTACION_KEVIN.md) y [evidencia](docs/sprint4/evidencia/).
 
