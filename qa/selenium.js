@@ -24,9 +24,26 @@ async function runSelenium(fixture, output) {
     await page.select('distance-filter', 'long');
     assert.equal((await driver.findElements(By.css('.event-card'))).length, 0);
     await page.select('distance-filter', 'all');
-    await page.click('refresh');
-    await driver.wait(async () => (await driver.findElements(By.css('.event-card'))).length > 0, 15000);
+    // Reproducir la ventana en la que las tarjetas viejas siguen en el DOM.
+    // Solo este navegador y las respuestas de eventos del fixture se demoran.
+    await driver.executeScript(`
+      window.__qaOriginalFetch = window.fetch;
+      window.fetch = async (...args) => {
+        const response = await window.__qaOriginalFetch(...args);
+        if (String(args[0]).includes('/events?')) await new Promise(resolve => setTimeout(resolve, 500));
+        return response;
+      };
+    `);
+    const refreshStarted = Date.now();
+    try {
+      await page.click('refresh');
+      await page.waitForCatalog();
+      assert.ok(Date.now() - refreshStarted >= 450, 'Se continuó antes de terminar la actualización demorada.');
+    } finally {
+      await driver.executeScript('window.fetch = window.__qaOriginalFetch; delete window.__qaOriginalFetch;');
+    }
     checks.push('Filtro por distancia y actualización del catálogo');
+    checks.push('El catálogo demorado termina antes de localizar la nueva tarjeta de clasificación');
     const rankingButton = await driver.findElement(By.css('.event-ranking'));
     await driver.executeScript("arguments[0].scrollIntoView({block:'center',behavior:'instant'})", rankingButton);
     await rankingButton.click();
@@ -54,7 +71,7 @@ async function runSelenium(fixture, output) {
     fs.writeFileSync(path.join(output, 'selenium-final.png'), await driver.takeScreenshot(), 'base64');
     await driver.manage().window().setRect({ width: 390, height: 844 });
     await driver.get(fixture.baseUrl);
-    await driver.wait(async () => (await driver.findElements(By.css('.event-card'))).length > 0, 15000);
+    await page.waitForCatalog();
     assert.equal(await driver.executeScript('return document.documentElement.scrollWidth > window.innerWidth'), false);
     const mobileRows = await driver.executeScript("return [...document.querySelectorAll('.nav-link')].map(n => Math.round(n.getBoundingClientRect().y))");
     assert.equal(new Set(mobileRows).size, 1); checks.push('Móvil sin desbordamiento y navegación horizontal');
