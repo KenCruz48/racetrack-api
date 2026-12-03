@@ -34,7 +34,7 @@ test('rechaza no organizador y evento inexistente o ID incorrecto', async t => {
 test('endpoint requiere Bearer y respeta autenticacion y consulta por capas', async t => {
   t.mock.method(auth, 'authenticate', async token => {
     if (token !== 'valid') throw Object.assign(new Error('Credenciales invalidas'), { status: 401 });
-    return { id };
+    return { id, role: 'organizador' }; // RACE-66: la operacion exige el rol organizador vigente.
   });
   t.mock.method(Event, 'findById', () => query({ owner: id }));
   t.mock.method(Registration, 'find', () => query([]));

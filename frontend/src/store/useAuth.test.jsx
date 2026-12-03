@@ -646,3 +646,99 @@ describe('RACE-65 - updateAvatar en Context API', () => {
     expect(result.current.user).toEqual(other)
   })
 })
+
+// RACE-66: rol y sesion expirada en Context API.
+
+describe('RACE-66 - Rol y sesión expirada en Context API', () => {
+  const organizer = { ...mockUser, role: 'organizador', avatar: null }
+  const avatarUrl = 'https://res.cloudinary.com/racetrack-prueba/image/upload/v1/racetrack/avatars/o/a.webp'
+
+  beforeEach(() => {
+    sessionStorage.clear()
+  })
+
+  afterEach(() => {
+    cleanup()
+    vi.restoreAllMocks()
+    sessionStorage.clear()
+  })
+
+  async function authenticated(user = organizer) {
+    vi.spyOn(api, 'post').mockResolvedValue({
+      data: { data: { token: 'jwt-organizador', user } },
+    })
+    const view = renderHook(() => useAuth(), { wrapper: AuthProvider })
+    await act(async () => {
+      await view.result.current.login({})
+    })
+    return view
+  }
+
+  // PRUEBA 20: El rol se conserva al editar nombre y avatar.
+  it('conserva el rol al actualizar el nombre y la fotografía', async () => {
+    const { result } = await authenticated()
+
+    vi.spyOn(api, 'patch')
+      .mockResolvedValueOnce({ data: { data: { user: { ...organizer, name: 'Nombre Nuevo' } } } })
+      .mockResolvedValueOnce({ data: { data: { user: { ...organizer, name: 'Nombre Nuevo', avatar: { url: avatarUrl } } } } })
+
+    await act(async () => {
+      await result.current.updateProfile({ name: 'Nombre Nuevo' })
+    })
+    expect(result.current.user.role).toBe('organizador')
+
+    await act(async () => {
+      await result.current.updateAvatar(new File(['x'], 'x.png', { type: 'image/png' }))
+    })
+    expect(result.current.user).toMatchObject({ role: 'organizador', name: 'Nombre Nuevo', avatar: { url: avatarUrl } })
+  })
+
+  // PRUEBA 21: Un 401 del token vigente marca la sesión como expirada.
+  it('marca la sesion como expirada ante un 401 y lo limpia al iniciar sesion', async () => {
+    const { result } = await authenticated()
+    expect(result.current.expired).toBe(false)
+
+    await act(async () => {
+      await expect(api.get('/events/mine', {
+        adapter: async (config) => {
+          throw Object.assign(new Error('HTTP 401'), { config, response: { status: 401 } })
+        },
+      })).rejects.toThrow('HTTP 401')
+    })
+
+    expect(result.current.user).toBeNull()
+    expect(result.current.expired).toBe(true)
+
+    await act(async () => {
+      await result.current.login({})
+    })
+    expect(result.current.expired).toBe(false)
+    expect(result.current.user.role).toBe('organizador')
+  })
+
+  // PRUEBA 22: Un 403 no expira ni cierra la sesión.
+  it('un 403 no marca la sesion como expirada', async () => {
+    const { result } = await authenticated()
+
+    await act(async () => {
+      await expect(api.get('/events/mine', {
+        adapter: async (config) => {
+          throw Object.assign(new Error('HTTP 403'), { config, response: { status: 403 } })
+        },
+      })).rejects.toThrow('HTTP 403')
+    })
+
+    expect(result.current.expired).toBe(false)
+    expect(result.current.user.role).toBe('organizador')
+    expect(sessionStorage.getItem(sessionKey)).toBe('jwt-organizador')
+  })
+
+  // PRUEBA 23: El cierre voluntario no es una expiración.
+  it('el cierre voluntario no se informa como expiracion', async () => {
+    const { result } = await authenticated()
+    act(() => {
+      result.current.logout()
+    })
+    expect(result.current.expired).toBe(false)
+  })
+})

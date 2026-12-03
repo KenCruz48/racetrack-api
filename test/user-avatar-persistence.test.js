@@ -23,7 +23,7 @@ test('RACE-65 carga, persiste, reemplaza y protege el avatar del usuario autenti
   assert.match(firstAvatar.publicId, new RegExp(`^racetrack/avatars/${runner.id}/[a-f0-9]{24}$`));
   assert.equal(firstAvatar.url, `https://res.cloudinary.com/${FAKE_CLOUD}/image/upload/v1/${firstAvatar.publicId}.webp`);
   assert.deepEqual(first.body.data.user, {
-    id: runner.id, name: 'Corredor Avatar', email: runner.email, avatar: { url: firstAvatar.url },
+    id: runner.id, name: 'Corredor Avatar', email: runner.email, role: 'corredor', avatar: { url: firstAvatar.url },
   });
   const sent = provider.upload.mock.calls[0].arguments[0].buffer;
   assert.equal(sent.toString('latin1', 8, 12), 'WEBP');

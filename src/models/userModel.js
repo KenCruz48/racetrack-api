@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { ROLES, DEFAULT_ROLE } = require('../utils/roles');
 
 const userSchema = new mongoose.Schema(
   {
@@ -31,6 +32,16 @@ const userSchema = new mongoose.Schema(
     active: {
       type: Boolean,
       default: true,
+    },
+
+    // RACE-66: rol deportivo. El registro publico siempre crea corredores.
+    role: {
+      type: String,
+      enum: {
+        values: ROLES,
+        message: 'Rol no permitido',
+      },
+      default: DEFAULT_ROLE,
     },
 
     // RACE-65: avatar alojado en Cloudinary. Opcional para usuarios anteriores.

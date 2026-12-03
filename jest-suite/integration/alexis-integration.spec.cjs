@@ -42,11 +42,13 @@ function queryResult(value) {
   };
 }
 
-function mockUser() {
+// RACE-66: role permite simular un organizador autorizado; por defecto es corredor.
+function mockUser(role = 'corredor') {
   jest.spyOn(authService, 'authenticate').mockResolvedValue({
     id: participantId,
     name: 'Alexis Erazo',
-    email: 'alexis@example.com'
+    email: 'alexis@example.com',
+    role
   });
 }
 
@@ -56,7 +58,7 @@ describe('RACE-46 - Pruebas de integración Jest - Alexis Erazo', () => {
   });
 
   test('1. POST events crea evento autenticado y responde 201', async () => {
-    mockUser();
+    mockUser('organizador');
 
     jest.spyOn(Event, 'create').mockImplementation(async data => ({
       _id: eventId,
@@ -370,7 +372,7 @@ describe('RACE-46 - Pruebas de integración Jest - Alexis Erazo', () => {
   });
 
   test('10. evento con datos inválidos responde 400', async () => {
-    mockUser();
+    mockUser('organizador');
 
     const { server, baseUrl } = startServer();
 

@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs');
 const User = require('../models/userModel');
 const { publicUser } = require('../utils/publicUser');
+const { DEFAULT_ROLE } = require('../utils/roles');
 const avatarImageService = require('./avatarImageService');
 const cloudinaryService = require('./cloudinaryService');
 
@@ -44,16 +45,19 @@ async function registerUser(data = {}) {
 
   const passwordHash = await bcrypt.hash(password, 12);
 
+  // RACE-66: el rol nunca proviene del cliente; el registro publico crea corredores.
   const user = await User.create({
     name: name.trim(),
     email: normalizedEmail,
     passwordHash,
+    role: DEFAULT_ROLE,
   });
 
   return {
     id: user._id,
     name: user.name,
     email: user.email,
+    role: user.role,
     active: user.active,
     createdAt: user.createdAt,
   };
@@ -180,6 +184,7 @@ async function updateAvatar(userId, upload) {
     _id: previous._id,
     name: previous.name,
     email: previous.email,
+    role: previous.role,
     avatar: stored,
   });
 }

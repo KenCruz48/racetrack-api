@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { errorMessage } from '../api/axiosClient'
+import { safeRedirect } from '../routes/access'
 import { useAuth } from '../store/useAuth'
 
 export default function Login() {
-  const { user, login, checking } = useAuth()
+  const { user, login, checking, expired } = useAuth()
   const { state } = useLocation()
 
   const [error, setError] = useState('')
@@ -34,7 +35,7 @@ export default function Login() {
     return (
       <Navigate
         replace
-        to={state?.from || '/mi-cuenta'}
+        to={safeRedirect(state?.from, user)}
       />
     )
   }
@@ -42,6 +43,12 @@ export default function Login() {
   return (
     <section className="panel form-panel">
       <h1>Iniciar sesión</h1>
+
+      {expired && !state?.registered && (
+        <p role="alert" id="session-expired">
+          Tu sesión expiró o ya no es válida. Inicia sesión nuevamente.
+        </p>
+      )}
 
       {state?.registered && (
         <p role="status">
